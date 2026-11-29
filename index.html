@@ -1,0 +1,755 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#0d6b86">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon-192.png">
+<title>Atril de partituras</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@87.5..100,400..700&family=Newsreader:ital,opsz,wght@0,6..72,500;1,6..72,500&display=swap" rel="stylesheet">
+<style>
+:root{
+  /* Atril: una hoja blanca sobre un fondo gris frío; barra de transporte abajo, al alcance del pulgar */
+  --bg:#dfe4e8; --surface:#f7f9fa; --ink:#182026; --muted:#586570; --line:#c9d1d8;
+  --accent:#0d6b86; --on-accent:#ffffff; --brass:#e08a00; --paper:#ffffff; --danger:#b3261e;
+  --display:"Newsreader",Georgia,"Times New Roman",serif;
+  --body:"Archivo","Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    color-scheme:dark;
+    --bg:#12161a; --surface:#1d242a; --ink:#e7ecf0; --muted:#98a5af; --line:#333d45;
+    --accent:#58bcd6; --on-accent:#06222b; --brass:#ffad33; --paper:#ffffff; --danger:#ff8a80;
+  }
+}
+:root[data-theme="dark"]{
+  color-scheme:dark;
+  --bg:#12161a; --surface:#1d242a; --ink:#e7ecf0; --muted:#98a5af; --line:#333d45;
+  --accent:#58bcd6; --on-accent:#06222b; --brass:#ffad33; --paper:#ffffff; --danger:#ff8a80;
+}
+*{box-sizing:border-box}
+html,body{height:100%;margin:0}
+body{background:var(--bg);color:var(--ink);font-family:var(--body);font-size:15px;line-height:1.35;overflow:hidden;-webkit-tap-highlight-color:transparent}
+button,select,input{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+[hidden]{display:none !important}
+
+#app{height:100%;display:flex;flex-direction:column}
+
+/* Cabecera */
+#top{display:flex;align-items:center;gap:10px;padding:6px 12px;background:var(--surface);border-bottom:1px solid var(--line);min-height:52px;flex-wrap:wrap}
+.ib{width:44px;height:44px;display:inline-grid;place-items:center;border:1px solid transparent;border-radius:10px;background:transparent}
+.ib:hover{border-color:var(--line)}
+.ib svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.ttl{flex:1 1 180px;min-width:0;display:flex;flex-direction:column}
+.ttl b{font-family:var(--display);font-weight:500;font-size:19px;line-height:1.15;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ttl span{color:var(--muted);font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:10px;overflow:hidden;background:var(--bg)}
+.seg button{border:0;background:transparent;padding:0 14px;min-height:42px;font-weight:600;color:var(--muted)}
+.seg button[aria-pressed="true"]{background:var(--accent);color:var(--on-accent)}
+.seg button:disabled{opacity:.4;cursor:not-allowed}
+.grp{display:inline-flex;align-items:center;gap:4px}
+.num{font-variant-numeric:tabular-nums;min-width:52px;text-align:center;color:var(--muted);font-size:13px}
+
+/* Escenario */
+#stage{flex:1 1 auto;min-height:0;position:relative;overflow:auto;overscroll-behavior:contain;scroll-behavior:auto}
+#scoreView{padding:12px 16px 40px}
+#paper{background:var(--paper);max-width:1280px;margin:0 auto;border-radius:4px;box-shadow:0 1px 2px rgba(0,0,0,.18),0 6px 24px rgba(0,0,0,.10);padding:6px 0 18px}
+#osmdWrap{position:relative}
+#osmd{cursor:pointer}
+.ov{position:absolute;inset:0;pointer-events:none;overflow:hidden}
+.cur{position:absolute;left:0;top:0;background:var(--brass);opacity:.13;border-radius:3px;will-change:transform}
+.bar{position:absolute;left:0;top:0;width:4px;margin-left:-2px;background:var(--brass);opacity:.85;border-radius:2px;will-change:transform;box-shadow:0 0 0 1px rgba(255,255,255,.55)}
+
+#pdfView{display:flex;gap:12px;padding:8px 12px}
+#pdfView.page{flex-direction:row;height:100%;align-items:center;width:max-content;min-width:100%;justify-content:safe center}
+#pdfView.width{flex-direction:column;align-items:center;padding-bottom:40px}
+#stage.snapx{overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory}
+.pg{position:relative;flex:0 0 auto;background:var(--paper);box-shadow:0 1px 2px rgba(0,0,0,.18),0 6px 24px rgba(0,0,0,.10);scroll-snap-align:center}
+.pg canvas{display:block;width:100%;height:100%}
+
+#empty{position:absolute;inset:0;display:grid;place-items:center;padding:24px;text-align:center;color:var(--muted)}
+#empty div{max-width:46ch}
+#toast{position:absolute;left:50%;bottom:16px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:10px;max-width:min(90%,60ch);font-size:14px;z-index:5}
+
+/* Transporte */
+#transport{background:var(--surface);border-top:1px solid var(--line);padding:0 12px 8px;position:relative}
+#prog{height:3px;background:var(--line);margin:0 -12px 8px}
+#prog i{display:block;height:100%;width:0;background:var(--accent)}
+.row{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+#btnPlay{width:56px;height:56px;border-radius:50%;border:0;background:var(--accent);color:var(--on-accent);display:inline-grid;place-items:center;flex:0 0 auto}
+#btnPlay svg{width:24px;height:24px;fill:currentColor}
+.hud{display:flex;flex-direction:column;gap:5px;min-width:132px}
+.hud b{font-size:15px;font-variant-numeric:tabular-nums;white-space:nowrap}
+.dots{display:flex;gap:6px;height:12px;align-items:center}
+.dots i{width:10px;height:10px;border-radius:50%;border:1.5px solid var(--muted);background:transparent}
+.dots i:first-child{border-radius:3px}
+.dots i.on{background:var(--brass);border-color:var(--brass)}
+.ear{font-size:13px;color:var(--muted);font-variant-numeric:tabular-nums;white-space:nowrap;height:12px;line-height:12px}
+.ear b{font-size:13px;color:var(--ink)}
+.ear .ok{color:var(--accent)}
+.dots.in i.on{background:var(--accent);border-color:var(--accent)}
+.tempo{display:flex;align-items:center;gap:6px}
+.tempo .bpm{font-size:22px;font-weight:700;font-variant-numeric:tabular-nums;min-width:3ch;text-align:center}
+.tempo small{color:var(--muted);font-size:12px;display:block;line-height:1;text-align:center}
+.tempo input[type=range]{width:clamp(70px,8vw,130px);accent-color:var(--accent);height:44px}
+.sq{min-width:44px;height:44px;border:1px solid var(--line);border-radius:10px;background:var(--bg);font-weight:700;font-size:18px;padding:0 10px}
+.sq.txt{font-size:13px}
+.chips{display:flex;gap:6px;flex-wrap:wrap}
+.chip{min-height:44px;padding:0 10px;border:1px solid var(--line);border-radius:22px;background:var(--bg);color:var(--muted);font-weight:600;font-size:14px;display:inline-flex;align-items:center;gap:7px}
+.chip::before{content:"";width:9px;height:9px;border-radius:50%;border:1.5px solid currentColor}
+.chip[aria-pressed="true"]{color:var(--ink);border-color:var(--accent)}
+.chip[aria-pressed="true"]::before{background:var(--accent);border-color:var(--accent)}
+select.sq{font-weight:600;font-size:14px;max-width:200px}
+.spacer{flex:1 1 0}
+body.atril #top,body.atril .chips,body.atril #tap,body.atril #rng{display:none}
+
+/* Biblioteca */
+#scrim{position:fixed;inset:0;background:rgba(0,0,0,.35);z-index:9}
+#drawer{position:fixed;top:0;bottom:0;left:0;width:min(400px,92vw);background:var(--surface);border-right:1px solid var(--line);z-index:10;display:flex;flex-direction:column;box-shadow:8px 0 30px rgba(0,0,0,.2)}
+#drawer header{display:flex;align-items:center;justify-content:space-between;padding:10px 12px 10px 18px;border-bottom:1px solid var(--line)}
+#drawer h2{font-family:var(--display);font-weight:500;font-size:22px;margin:0}
+#drawer .body{padding:14px 18px;overflow:auto;display:flex;flex-direction:column;gap:14px}
+.primary{min-height:46px;border:0;border-radius:10px;background:var(--accent);color:var(--on-accent);font-weight:700;padding:0 16px}
+.note{color:var(--muted);font-size:13px;margin:0}
+#list{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:8px}
+#list li{border:1px solid var(--line);border-radius:12px;background:var(--bg);padding:10px 12px;display:flex;flex-direction:column;gap:8px}
+#list li.sel{border-color:var(--accent)}
+#list .open{all:unset;cursor:pointer;display:block}
+#list .open b{display:block;font-size:15px;overflow-wrap:anywhere}
+#list .open span{color:var(--muted);font-size:13px}
+#list .meta{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+.tag{font-size:12px;font-weight:700;padding:3px 8px;border-radius:6px;border:1px solid var(--line);color:var(--muted)}
+.tag.has{color:var(--ink);border-color:var(--accent)}
+.lnk{border:0;background:none;color:var(--accent);font-weight:600;font-size:13px;padding:8px 4px;min-height:36px}
+.lnk.del{color:var(--danger);margin-left:auto}
+@media (prefers-reduced-motion: reduce){*{scroll-behavior:auto !important}}
+</style>
+</head>
+<body>
+<div id="app">
+  <header id="top">
+    <button class="ib" id="btnLib" aria-label="Abrir la biblioteca"><svg viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h16"/></svg></button>
+    <div class="ttl"><b id="ttl">Atril de partituras</b><span id="sub"></span></div>
+    <select class="sq" id="goto" aria-label="Ir a una sección"></select>
+    <div class="seg" role="group" aria-label="Vista">
+      <button id="vScore" aria-pressed="true">Partitura</button>
+      <button id="vPdf" aria-pressed="false">PDF</button>
+    </div>
+    <div class="grp" id="scoreTools">
+      <button class="sq" id="zOut" aria-label="Reducir la partitura">−</button>
+      <span class="num" id="zVal">100 %</span>
+      <button class="sq" id="zIn" aria-label="Ampliar la partitura">+</button>
+    </div>
+    <div class="grp" id="pdfTools" hidden>
+      <div class="seg" role="group" aria-label="Ajuste del PDF">
+        <button id="mPage" aria-pressed="true">Página</button>
+        <button id="mWidth" aria-pressed="false">Ancho</button>
+      </div>
+      <span class="num" id="pgVal"></span>
+    </div>
+    <button class="ib" id="btnFull" aria-label="Pantalla completa"><svg viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button>
+  </header>
+
+  <main id="stage">
+    <div id="scoreView"><div id="paper"><div id="osmdWrap"><div id="osmd"></div><div class="ov" id="ovScore"></div></div></div></div>
+    <div id="pdfView" class="page" hidden></div>
+    <div id="empty" hidden><div id="emptyMsg"></div></div>
+    <div id="toast" role="status" hidden></div>
+  </main>
+
+  <footer id="transport">
+    <div id="prog"><i></i></div>
+    <div class="row">
+      <button id="btnPlay" aria-label="Iniciar"><svg viewBox="0 0 24 24"><path id="icoPlay" d="M7 4.5v15l13-7.5z"/></svg></button>
+      <button class="ib" id="btnStart" aria-label="Volver al principio"><svg viewBox="0 0 24 24"><path d="M6 5v14M19 5l-9 7 9 7z"/></svg></button>
+      <div class="hud"><b id="hud">Compás 1</b><div class="dots" id="dots"></div><div class="ear" id="ear" hidden></div></div>
+      <div class="tempo">
+        <button class="sq" id="tDown" aria-label="Bajar el tempo">−</button>
+        <div><span class="bpm" id="bpm">100</span><small>negras/min</small></div>
+        <button class="sq" id="tUp" aria-label="Subir el tempo">+</button>
+        <input type="range" id="rng" min="40" max="220" step="1" value="100" aria-label="Tempo">
+        <button class="sq txt" id="tap">Marcar</button>
+      </div>
+      <select class="sq" id="meter" aria-label="Compás del metrónomo" hidden>
+        <option value="2">2 tiempos</option><option value="3">3 tiempos</option><option value="4" selected>4 tiempos</option><option value="6">6 tiempos</option>
+      </select>
+      <span class="spacer"></span>
+      <div class="chips">
+        <button class="chip" id="oNegra" aria-pressed="true">Negra</button>
+        <button class="chip" id="oRitmo" aria-pressed="false">Ritmo</button>
+        <button class="chip" id="oMelodia" aria-pressed="false">Melodía</button>
+        <button class="chip" id="oEspera" aria-pressed="false">Espera</button>
+        <button class="chip" id="oEntrada" aria-pressed="true">Entrada</button>
+        <button class="chip" id="oBarra" aria-pressed="true">Barra</button>
+      </div>
+      <button class="ib" id="btnAtril" aria-label="Modo atril: ocultar los controles"><svg viewBox="0 0 24 24"><path d="M5 9l7-6 7 6M5 15l7 6 7-6"/></svg></button>
+    </div>
+  </footer>
+</div>
+
+<div id="scrim" hidden></div>
+<aside id="drawer" hidden aria-label="Biblioteca">
+  <header><h2>Biblioteca</h2><button class="ib" id="btnCloseLib" aria-label="Cerrar la biblioteca"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></header>
+  <div class="body">
+    <button class="primary" id="btnAdd">Añadir partituras</button>
+    <input type="file" id="file" accept=".musicxml,.xml,.pdf,application/pdf,text/xml,application/xml" multiple hidden>
+    <p class="note">Admite MusicXML sin comprimir (.musicxml, .xml) y PDF. Si eliges a la vez el MusicXML y su PDF, quedan unidos en una sola partitura. <span id="storeNote">Se guardan en este dispositivo.</span></p>
+    <ul id="list"></ul>
+  </div>
+</aside>
+
+<script src="lib/osmd.min.js"></script>
+<script src="lib/pdf.min.js"></script>
+<script src="engine.js"></script>
+<script>
+(function(){
+'use strict';
+const $ = id => document.getElementById(id);
+const stage = $('stage'), scoreView = $('scoreView'), pdfView = $('pdfView'), ovScore = $('ovScore');
+
+/* ---------- Estado ---------- */
+const S = {
+  entry: null, score: null, tl: null, view: 'score', q: 0, bpm: 100, playing: false,
+  zoom: 1, pdf: null, pdfMode: 'page', geomScore: null, geomPdf: null, scoreDirty: false, pdfDirty: false,
+  opts: { negra: true, ritmo: false, melodia: false, entrada: true, barra: true, espera: false }, meter: 4
+};
+const store = {
+  get(k, d){ try { const v = localStorage.getItem('atril.' + k); return v === null ? d : JSON.parse(v); } catch(e){ return d; } },
+  set(k, v){ try { localStorage.setItem('atril.' + k, JSON.stringify(v)); } catch(e){} }
+};
+Object.assign(S.opts, store.get('opts', {}));
+S.zoom = store.get('zoom', 1); S.pdfMode = store.get('pdfMode', 'page');
+
+let toastT = 0;
+function toast(msg){ const t = $('toast'); t.textContent = msg; t.hidden = false; clearTimeout(toastT); toastT = setTimeout(() => t.hidden = true, 6000); }
+
+/* ---------- Biblioteca (IndexedDB, con memoria de respaldo) ---------- */
+const Lib = {
+  db: null, mem: [],
+  open(){ return new Promise(res => { try {
+      const r = indexedDB.open('atril', 1);
+      r.onupgradeneeded = () => r.result.createObjectStore('scores', { keyPath: 'id' });
+      r.onsuccess = () => { this.db = r.result; res(); };
+      r.onerror = () => res();
+    } catch(e){ res(); } }); },
+  tx(mode, fn){ return new Promise((res, rej) => { const t = this.db.transaction('scores', mode); const rq = fn(t.objectStore('scores')); t.oncomplete = () => res(rq && rq.result); t.onerror = () => rej(t.error); }); },
+  async all(){ if (!this.db) return this.mem.slice(); try { return await this.tx('readonly', s => s.getAll()); } catch(e){ return this.mem.slice(); } },
+  async put(e){ if (this.db) { try { await this.tx('readwrite', s => s.put(e)); return; } catch(err){} } const i = this.mem.findIndex(x => x.id === e.id); if (i >= 0) this.mem[i] = e; else this.mem.push(e); },
+  async del(id){ if (this.db) { try { await this.tx('readwrite', s => s.delete(id)); return; } catch(err){} } this.mem = this.mem.filter(x => x.id !== id); }
+};
+const DEMO = { id: 'demo', demo: true, title: 'Dicen que tienes veneno en la Piel', composer: 'Jarabe de palo', hasXml: true, hasPdf: true };
+
+async function loadDemoData(){
+  if (DEMO.xml || DEMO.tried) return; DEMO.tried = true;
+  try { const r = await fetch('demo/veneno.xml'); if (!r.ok) throw 0; DEMO.xml = await r.text(); } catch(e){ DEMO.hasXml = false; }
+  try { const r = await fetch('demo/veneno.pdf'); if (!r.ok) throw 0; DEMO.pdf = await r.arrayBuffer(); } catch(e){ DEMO.hasPdf = false; }
+}
+let demoOk = false;
+async function entries(){
+  const list = (await Lib.all()).sort((a, b) => (b.ts || 0) - (a.ts || 0));
+  if (demoOk && !store.get('demoHidden', false)) list.push(DEMO);
+  return list;
+}
+async function renderList(){
+  const ul = $('list'); ul.textContent = '';
+  for (const e of await entries()) {
+    const li = document.createElement('li'); if (S.entry && S.entry.id === e.id) li.className = 'sel';
+    const open = document.createElement('button'); open.className = 'open';
+    const b = document.createElement('b'); b.textContent = e.title || 'Sin título';
+    const sp = document.createElement('span'); sp.textContent = (e.composer || '') + (e.demo ? (e.composer ? ' · ' : '') + 'ejemplo' : '');
+    open.append(b, sp); open.onclick = () => { openEntry(e); closeLib(); };
+    const meta = document.createElement('div'); meta.className = 'meta';
+    const hx = e.demo ? e.hasXml : !!e.xml, hp = e.demo ? e.hasPdf : !!e.pdf;
+    const t1 = document.createElement('span'); t1.className = 'tag' + (hx ? ' has' : ''); t1.textContent = 'MusicXML';
+    const t2 = document.createElement('span'); t2.className = 'tag' + (hp ? ' has' : ''); t2.textContent = 'PDF';
+    meta.append(t1, t2);
+    if (!e.demo && !(hx && hp)) {
+      const a = document.createElement('button'); a.className = 'lnk'; a.textContent = hx ? 'Añadir su PDF' : 'Añadir su MusicXML';
+      a.onclick = () => { attachTo = e; $('file').click(); }; meta.append(a);
+    }
+    const d = document.createElement('button'); d.className = 'lnk del'; d.textContent = 'Quitar';
+    d.onclick = async () => {
+      if (d.dataset.sure !== '1') { d.dataset.sure = '1'; d.textContent = '¿Quitar? Pulsa otra vez'; setTimeout(() => { d.dataset.sure = ''; d.textContent = 'Quitar'; }, 3500); return; }
+      if (e.demo) store.set('demoHidden', true); else await Lib.del(e.id);
+      if (S.entry && S.entry.id === e.id) { const rest = await entries(); if (rest.length) openEntry(rest[0]); else closeEntry(); }
+      renderList();
+    };
+    meta.append(d);
+    li.append(open, meta); ul.append(li);
+  }
+}
+let attachTo = null;
+async function addFiles(files){
+  const xmls = [], pdfs = [];
+  for (const f of files) {
+    const n = f.name.toLowerCase();
+    if (n.endsWith('.pdf')) pdfs.push(f);
+    else if (n.endsWith('.musicxml') || n.endsWith('.xml')) xmls.push(f);
+    else if (n.endsWith('.mxl')) toast('«' + f.name + '» es un MusicXML comprimido (.mxl). Expórtalo sin comprimir (.musicxml) y vuelve a añadirlo.');
+    else toast('«' + f.name + '» no es un MusicXML ni un PDF.');
+  }
+  const base = f => f.name.replace(/\.[^.]+$/, '');
+  const made = [];
+  const readXml = async f => { const t = await f.text(); const sc = Motor.parseScore(t); return { xml: t, title: sc.title || base(f), composer: sc.composer }; };
+  try {
+    if (attachTo) {
+      const e = attachTo; attachTo = null;
+      if (!e.xml && xmls[0]) Object.assign(e, await readXml(xmls[0]));
+      else if (!e.pdf && pdfs[0]) e.pdf = await pdfs[0].arrayBuffer();
+      else { toast('Ese archivo no es el que le falta a la partitura.'); return; }
+      await Lib.put(e); made.push(e);
+    } else if (xmls.length === 1 && pdfs.length === 1) {
+      const e = Object.assign({ id: 's' + Date.now(), ts: Date.now() }, await readXml(xmls[0]));
+      e.pdf = await pdfs[0].arrayBuffer(); await Lib.put(e); made.push(e);
+    } else {
+      let k = 0;
+      for (const f of xmls) { const e = Object.assign({ id: 's' + Date.now() + (k++), ts: Date.now() + k }, await readXml(f)); await Lib.put(e); made.push(e); }
+      for (const f of pdfs) { const e = { id: 's' + Date.now() + (k++), ts: Date.now() + k, title: base(f), composer: '', pdf: await f.arrayBuffer() }; await Lib.put(e); made.push(e); }
+    }
+  } catch(err) { toast(err.message || 'No se ha podido leer el archivo.'); }
+  if (made.length) { await openEntry(made[0]); closeLib(); }
+  renderList();
+}
+function openLib(){ $('drawer').hidden = false; $('scrim').hidden = false; renderList(); }
+function closeLib(){ $('drawer').hidden = true; $('scrim').hidden = true; }
+
+/* ---------- Abrir una partitura ---------- */
+let osmd = null;
+function closeEntry(){
+  stop(); S.entry = null; S.score = null; S.tl = null; S.pdf = null; S.geomScore = S.geomPdf = null;
+  $('osmd').textContent = ''; pdfView.textContent = '';
+  $('ttl').textContent = 'Atril de partituras'; $('sub').textContent = '';
+  scoreView.hidden = true; pdfView.hidden = true; $('empty').hidden = false;
+  $('emptyMsg').textContent = 'La biblioteca está vacía. Abre la biblioteca y añade un MusicXML, un PDF o los dos.';
+}
+async function openEntry(e){
+  stop(); store.set('last', e.id);
+  if (e.demo) await loadDemoData();
+  S.entry = e; S.score = null; S.tl = null; S.pdf = null; S.geomScore = S.geomPdf = null; S.q = 0;
+  $('empty').hidden = true;
+  $('ttl').textContent = e.title || 'Sin título';
+  if (e.xml) {
+    try { S.score = Motor.parseScore(e.xml); S.tl = Motor.buildTimeline(S.score); }
+    catch(err) { toast(err.message); }
+  }
+  $('sub').textContent = [e.composer, S.score && S.score.partName].filter(Boolean).join(' · ');
+  if (e.pdf) {
+    try {
+      pdfjsLib.GlobalWorkerOptions.workerSrc = 'lib/pdf.worker.min.js';
+      S.pdf = await pdfjsLib.getDocument({ data: new Uint8Array(e.pdf.slice(0)) }).promise;
+    } catch(err) { toast('No se ha podido abrir el PDF.'); }
+  }
+  setBpm(store.get('bpm.' + e.id, 0) || (S.score && S.score.tempo) || 100, true);
+  S.scoreDirty = !!S.score; S.pdfDirty = !!S.pdf;
+  $('vScore').disabled = !S.score; $('vPdf').disabled = !S.pdf;
+  // Secciones
+  const go = $('goto'); go.textContent = '';
+  const o0 = document.createElement('option'); o0.value = ''; o0.textContent = 'Ir a…'; go.append(o0);
+  if (S.score) for (const M of S.score.measures) for (const l of M.labels) {
+    const o = document.createElement('option'); o.value = M.i; o.textContent = 'c. ' + M.number + ' · ' + (l.length > 34 ? l.slice(0, 33) + '…' : l); go.append(o);
+  }
+  go.hidden = !S.score || go.options.length < 2;
+  $('meter').hidden = !!S.score;
+  for (const id of ['oRitmo', 'oMelodia', 'oBarra', 'oEntrada', 'oEspera']) $(id).hidden = !S.score;
+  let v = store.get('view', 'score');
+  if (v === 'score' && !S.score) v = 'pdf';
+  if (v === 'pdf' && !S.pdf) v = 'score';
+  await setView(v);
+  buildDots(); draw(true);
+}
+
+/* ---------- Vista Partitura (MusicXML) ---------- */
+async function renderScore(){
+  if (!S.score || scoreView.hidden) return;
+  S.scoreDirty = false;
+  try {
+    if (!osmd) osmd = new opensheetmusicdisplay.OpenSheetMusicDisplay('osmd', {
+      backend: 'svg', autoResize: false, drawTitle: true, drawSubtitle: false, drawComposer: true, drawLyricist: false,
+      drawPartNames: false, drawMeasureNumbers: true, followCursor: false
+    });
+    if (osmd.__entry !== S.entry.id) { await osmd.load(S.entry.xml); osmd.__entry = S.entry.id; }
+    osmd.zoom = S.zoom; osmd.render();
+    computeScoreGeom();
+  } catch(err) { S.geomScore = null; toast('No se ha podido dibujar la partitura: ' + (err.message || err)); }
+  $('zVal').textContent = Math.round(S.zoom * 100) + ' %';
+  draw(true);
+}
+function computeScoreGeom(){
+  const ml = osmd.GraphicSheet.MeasureList, U = 10 * osmd.zoom, G = [], n = S.score.measures.length;
+  let prev = { x: 0, y: 0, w: 0, h: 4 * U, anchors: [] };
+  for (let i = 0; i < n; i++) {
+    const m = ml[i] && ml[i][0];
+    if (m && m.PositionAndShape && m.ParentStaffLine) {
+      const p = m.PositionAndShape, sl = m.ParentStaffLine;
+      const box = { x: p.AbsolutePosition.x * U, y: sl.PositionAndShape.AbsolutePosition.y * U, w: p.Size.width * U, h: (sl.StaffHeight || 4) * U, anchors: [] };
+      for (const se of (m.staffEntries || [])) {
+        if (!se.relInMeasureTimestamp) continue;
+        box.anchors.push({ q: se.relInMeasureTimestamp.RealValue * 4, x: se.PositionAndShape.AbsolutePosition.x * U });
+      }
+      box.anchors.sort((a, b) => a.q - b.q);
+      const mr = (m.parentSourceMeasure && m.parentSourceMeasure.multipleRestMeasures) || 0;
+      if (mr > 1) {
+        // Compases de espera: la barra recorre el símbolo y se resalta el bloque entero
+        const lead = (i === 0 || box.y !== prev.y ? 0.38 : 0.12) * box.w, iw = box.w - lead;
+        for (let j = 0; j < mr && i + j < n; j++) G[i + j] = prev = { x: box.x + lead + iw * j / mr, y: box.y, w: iw / mr, h: box.h, anchors: [], grp: { x: box.x, w: box.w } };
+        i += mr - 1; continue;
+      }
+      G[i] = prev = box;
+    } else G[i] = { x: prev.x + prev.w, y: prev.y, w: 0, h: prev.h, anchors: [] };
+  }
+  S.geomScore = G;
+}
+function setZoom(z){ S.zoom = Math.min(2, Math.max(0.5, Math.round(z * 10) / 10)); store.set('zoom', S.zoom); renderScore(); }
+
+/* ---------- Vista PDF ---------- */
+let pdfTok = 0, pageEls = [];
+async function renderPdf(){
+  if (!S.pdf || pdfView.hidden) return;
+  S.pdfDirty = false;
+  const tok = ++pdfTok, W = stage.clientWidth, H = stage.clientHeight, dpr = Math.min(window.devicePixelRatio || 1, 2.5);
+  pdfView.className = S.pdfMode; pdfView.textContent = ''; pageEls = [];
+  stage.classList.toggle('snapx', S.pdfMode === 'page');
+  const lay = S.score && S.score.layout && S.score.layout.pages === S.pdf.numPages ? S.score.layout : null;
+  const G = lay ? [] : null;
+  for (let p = 1; p <= S.pdf.numPages; p++) {
+    const page = await S.pdf.getPage(p); if (tok !== pdfTok) return;
+    const v1 = page.getViewport({ scale: 1 });
+    const sc = S.pdfMode === 'page' ? Math.min((W - 24) / v1.width, (H - 16) / v1.height) : (Math.min(W, 1400) - 24) / v1.width;
+    const cw = Math.floor(v1.width * sc), ch = Math.floor(v1.height * sc);
+    const wrap = document.createElement('div'); wrap.className = 'pg'; wrap.style.width = cw + 'px'; wrap.style.height = ch + 'px';
+    const cv = document.createElement('canvas'); cv.width = Math.floor(cw * dpr); cv.height = Math.floor(ch * dpr);
+    const ov = document.createElement('div'); ov.className = 'ov';
+    wrap.append(cv, ov); pdfView.append(wrap); pageEls.push({ wrap, ov, w: cw, h: ch });
+    page.render({ canvasContext: cv.getContext('2d'), viewport: page.getViewport({ scale: cv.width / v1.width }) });
+  }
+  if (lay) {
+    lay.measures.forEach((m, i) => {
+      const pe = pageEls[m.page];
+      G[i] = { page: m.page, x: m.x * pe.w, y: m.y * pe.h, w: m.w * pe.w, h: m.h * pe.h, anchors: m.anchors.map(a => ({ q: a.q, x: a.x * pe.w })) };
+    });
+  }
+  S.geomPdf = G;
+  updatePageNo(); draw(true);
+}
+function curPage(){
+  if (!pageEls.length) return 0;
+  if (S.pdfMode === 'page') { const c = stage.scrollLeft + stage.clientWidth / 2; let b = 0, bd = 1e9; pageEls.forEach((p, i) => { const d = Math.abs(p.wrap.offsetLeft + p.w / 2 - c); if (d < bd) { bd = d; b = i; } }); return b; }
+  const c = stage.scrollTop + stage.clientHeight / 3; let b = 0; pageEls.forEach((p, i) => { if (p.wrap.offsetTop <= c) b = i; }); return b;
+}
+function updatePageNo(){ $('pgVal').textContent = S.pdf ? (curPage() + 1) + ' / ' + S.pdf.numPages : ''; }
+function showPage(i, smooth){
+  const p = pageEls[Math.max(0, Math.min(pageEls.length - 1, i))]; if (!p) return;
+  const b = smooth ? 'smooth' : 'auto';
+  if (S.pdfMode === 'page') stage.scrollTo({ left: p.wrap.offsetLeft - (stage.clientWidth - p.w) / 2, behavior: b });
+  else stage.scrollTo({ top: p.wrap.offsetTop - 8, behavior: b });
+}
+function turn(dir){
+  if (S.view === 'pdf' && S.pdfMode === 'page') {
+    const vis = Math.max(1, Math.floor(stage.clientWidth / ((pageEls[0] ? pageEls[0].w : stage.clientWidth) + 12)));
+    showPage(curPage() + dir * vis, true);
+  } else stage.scrollBy({ top: dir * stage.clientHeight * 0.82, behavior: 'smooth' });
+}
+
+/* ---------- Cambio de vista ---------- */
+async function setView(v){
+  S.view = v; store.set('view', v);
+  $('vScore').setAttribute('aria-pressed', v === 'score'); $('vPdf').setAttribute('aria-pressed', v === 'pdf');
+  scoreView.hidden = v !== 'score' || !S.score; pdfView.hidden = v !== 'pdf' || !S.pdf;
+  $('scoreTools').hidden = v !== 'score'; $('pdfTools').hidden = v !== 'pdf';
+  stage.classList.toggle('snapx', v === 'pdf' && S.pdfMode === 'page');
+  stage.scrollTo(0, 0);
+  if (v === 'score') await renderScore(); else await renderPdf();
+  $('mPage').setAttribute('aria-pressed', S.pdfMode === 'page'); $('mWidth').setAttribute('aria-pressed', S.pdfMode === 'width');
+  if (v === 'pdf' && S.score && !S.geomPdf && S.opts.barra) toast('Este PDF no coincide con la maquetación del MusicXML: la barra de tiempos solo se ve en la vista Partitura.');
+  draw(true);
+}
+
+/* ---------- Barra de tiempos ---------- */
+const bar = document.createElement('div'); bar.className = 'bar';
+const cur = document.createElement('div'); cur.className = 'cur';
+let lastK = -1, lastBeat = -1, lastHost = null;
+function buildDots(){
+  const d = $('dots'); d.textContent = '';
+  let n = S.meter;
+  if (S.tl) { const M = S.score.measures[S.tl.seq[Motor.locate(S.tl, S.q)].mi]; n = Math.max(1, Math.round(M.lenQ / Motor.beatUnit(M))); }
+  for (let i = 0; i < Math.min(n, 12); i++) d.append(document.createElement('i'));
+}
+function setDot(i, countIn){
+  const d = $('dots'); d.classList.toggle('in', !!countIn);
+  Array.from(d.children).forEach((el, j) => el.classList.toggle('on', j === i));
+}
+function draw(force){
+  if (!S.tl) { bar.remove(); cur.remove(); $('prog').firstElementChild.style.width = '0'; if (!S.playing) $('hud').textContent = 'Metrónomo'; return; }
+  const q = Math.max(0, Math.min(S.q, S.tl.total - 1e-6));
+  const k = Motor.locate(S.tl, q), e = S.tl.seq[k], M = S.score.measures[e.mi], local = q - e.start;
+  if (k !== lastK || force) {
+    const times = S.tl.seq.filter(s => s.mi === e.mi).length;
+    $('hud').textContent = 'Compás ' + M.number + (times > 1 ? ' · ' + e.pass + 'ª vez' : '');
+    if ($('dots').children.length !== Math.min(12, Math.max(1, Math.round(M.lenQ / Motor.beatUnit(M))))) buildDots();
+  }
+  $('prog').firstElementChild.style.width = (100 * q / S.tl.total).toFixed(2) + '%';
+  const G = S.view === 'score' ? S.geomScore : S.geomPdf;
+  const g = G && G[e.mi];
+  if (!g || !S.opts.barra) { bar.remove(); cur.remove(); lastK = k; return; }
+  const host = S.view === 'score' ? ovScore : (pageEls[g.page] && pageEls[g.page].ov);
+  if (!host) return;
+  if (host !== lastHost || !bar.isConnected) { host.append(cur, bar); lastHost = host; }
+  const pad = g.h * 0.9, x = Motor.barX(g, M.lenQ, local);
+  bar.style.height = (g.h + 2 * pad) + 'px';
+  bar.style.transform = 'translate(' + x.toFixed(1) + 'px,' + (g.y - pad).toFixed(1) + 'px)';
+  if (k !== lastK || force) {
+    const hb = g.grp || g;
+    cur.style.width = hb.w + 'px'; cur.style.height = (g.h + 2 * pad) + 'px';
+    cur.style.transform = 'translate(' + hb.x.toFixed(1) + 'px,' + (g.y - pad).toFixed(1) + 'px)';
+    follow(g, force);
+  }
+  lastK = k;
+}
+// Pasa la partitura sola: mantiene el sistema que suena en el tercio alto de la pantalla
+function follow(g, jump){
+  const b = S.playing && !jump ? 'smooth' : 'auto', H = stage.clientHeight;
+  if (S.view === 'score') {
+    const top = $('osmdWrap').offsetTop + $('paper').offsetTop + g.y;
+    if (top - g.h < stage.scrollTop + H * 0.08 || top + 2 * g.h > stage.scrollTop + H * 0.6) stage.scrollTo({ top: Math.max(0, top - H * 0.22), behavior: b });
+  } else if (S.pdfMode === 'page') {
+    const p = pageEls[g.page]; if (!p) return;
+    const l = p.wrap.offsetLeft, r = l + p.w;
+    if (l < stage.scrollLeft - 2 || r > stage.scrollLeft + stage.clientWidth + 2) showPage(g.page, S.playing && !jump);
+  } else {
+    const top = pageEls[g.page].wrap.offsetTop + g.y;
+    if (top - g.h < stage.scrollTop + H * 0.08 || top + 2 * g.h > stage.scrollTop + H * 0.6) stage.scrollTo({ top: Math.max(0, top - H * 0.22), behavior: b });
+  }
+}
+function seekMeasure(mi){
+  if (!S.tl) return;
+  const was = S.playing; if (was) stop();
+  const occ = []; S.tl.seq.forEach((s, k) => { if (s.mi === mi) occ.push(k); });
+  if (!occ.length) return;
+  const curK = Motor.locate(S.tl, S.q);
+  let k = occ[0];
+  if (S.tl.seq[curK].mi === mi && Math.abs(S.q - S.tl.seq[curK].start) < 1e-6) k = occ[(occ.indexOf(curK) + 1) % occ.length];
+  S.q = S.tl.seq[k].start; lastK = -1; draw(true);
+}
+
+/* ---------- Sonido y reproducción ---------- */
+let ctx = null, master = null, timer = 0, raf = 0, anchorT = 0, anchorQ = 0, startQ = 0, iB = 0, iO = 0, iN = 0, countIn = [], freeJ = 0, wake = null;
+const qNow = () => anchorQ + (ctx.currentTime - anchorT) * S.bpm / 60;
+const tOf = q => anchorT + (q - anchorQ) * 60 / S.bpm;
+function click(t, accent){
+  const o = ctx.createOscillator(), g = ctx.createGain();
+  o.type = 'triangle'; o.frequency.value = accent ? 1568 : 1046;
+  g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(accent ? 0.9 : 0.55, t + 0.003); g.gain.exponentialRampToValueAtTime(0.0001, t + 0.07);
+  o.connect(g).connect(master); o.start(t); o.stop(t + 0.09);
+}
+function tic(t){
+  const o = ctx.createOscillator(), g = ctx.createGain();
+  o.type = 'square'; o.frequency.value = 2637;
+  g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(0.16, t + 0.002); g.gain.exponentialRampToValueAtTime(0.0001, t + 0.03);
+  o.connect(g).connect(master); o.start(t); o.stop(t + 0.04);
+}
+function tone(t, d, midi){
+  const f = 440 * Math.pow(2, (midi - 69) / 12), o = ctx.createOscillator(), lp = ctx.createBiquadFilter(), g = ctx.createGain();
+  o.type = 'sawtooth'; o.frequency.value = f; lp.type = 'lowpass'; lp.frequency.value = Math.min(6000, f * 5); lp.Q.value = 0.6;
+  const end = t + Math.max(0.06, d - 0.03);
+  g.gain.setValueAtTime(0.0001, t); g.gain.linearRampToValueAtTime(0.2, t + 0.02); g.gain.setValueAtTime(0.2, end - 0.03); g.gain.linearRampToValueAtTime(0.0001, end);
+  o.connect(lp).connect(g).connect(master); o.start(t); o.stop(end + 0.02);
+}
+function schedule(){
+  const horizon = ctx.currentTime + 0.14;
+  while (countIn.length && tOf(countIn[0].q) < horizon) { const c = countIn.shift(); click(tOf(c.q), c.accent); }
+  if (!S.tl) {
+    while (tOf(freeJ) < horizon) { if (S.opts.negra) click(tOf(freeJ), freeJ % S.meter === 0); freeJ++; }
+    return;
+  }
+  const tl = S.tl;
+  while (iB < tl.beats.length && tOf(tl.beats[iB].q) < horizon) { if (S.opts.negra) click(tOf(tl.beats[iB].q), tl.beats[iB].accent); iB++; }
+  while (iO < tl.onsets.length && tOf(tl.onsets[iO].q) < horizon) { if (S.opts.ritmo) tic(tOf(tl.onsets[iO].q)); iO++; }
+  while (iN < tl.notes.length && tOf(tl.notes[iN].q) < horizon) { const n = tl.notes[iN]; if (S.opts.melodia) tone(tOf(n.q), n.dur * 60 / S.bpm, n.midi + S.score.transpose); iN++; }
+  if (qNow() >= tl.total) stop(true);
+}
+function frame(){
+  if (!S.playing) return;
+  const q = qNow();
+  if (!S.tl) { const j = Math.floor(q + 1e-6); setDot(((j % S.meter) + S.meter) % S.meter, false); $('hud').textContent = 'Metrónomo'; }
+  else if (q < startQ) {
+    const M = S.score.measures[S.tl.seq[Motor.locate(S.tl, startQ)].mi], u = Motor.beatUnit(M);
+    const n = $('dots').children.length; setDot(n - Math.ceil((startQ - q) / u - 1e-6), true); $('hud').textContent = 'Entrada';
+    lastK = -1;
+  } else {
+    S.q = Math.min(q, S.tl.total); draw();
+    const k = Motor.locate(S.tl, S.q), e = S.tl.seq[k], M = S.score.measures[e.mi];
+    setDot(Math.floor((S.q - e.start) / Motor.beatUnit(M) + 1e-6), false);
+  }
+  raf = requestAnimationFrame(frame);
+}
+async function play(){
+  if (S.opts.espera && S.tl) return startWait();
+  try {
+    if (!ctx) { ctx = new (window.AudioContext || window.webkitAudioContext)(); master = ctx.createGain(); master.gain.value = 0.9; master.connect(ctx.destination); }
+    if (ctx.state === 'suspended') await ctx.resume();
+  } catch(e) { toast('El navegador no deja reproducir sonido.'); return; }
+  countIn = []; startQ = S.q;
+  let lead = 0;
+  if (S.tl) {
+    if (S.q >= S.tl.total - 1e-6) S.q = startQ = 0;
+    const lt = (arr, q) => { let i = 0; while (i < arr.length && arr[i].q < q - 1e-6) i++; return i; };
+    iB = lt(S.tl.beats, startQ); iO = lt(S.tl.onsets, startQ); iN = lt(S.tl.notes, startQ);
+    if (S.opts.entrada) {
+      const M = S.score.measures[S.tl.seq[Motor.locate(S.tl, startQ)].mi], u = Motor.beatUnit(M), n = Math.max(1, Math.round(M.beats * 4 / M.beatType / u));
+      lead = n * u; for (let j = 0; j < n; j++) countIn.push({ q: startQ - lead + j * u, accent: j === 0 });
+    }
+  } else { freeJ = 0; startQ = 0; }
+  anchorQ = startQ - lead; anchorT = ctx.currentTime + 0.1;
+  S.playing = true; $('icoPlay').setAttribute('d', 'M6 5h12v14H6z'); $('btnPlay').setAttribute('aria-label', 'Parar');
+  schedule(); timer = setInterval(schedule, 25); raf = requestAnimationFrame(frame);
+  try { if (navigator.wakeLock) wake = await navigator.wakeLock.request('screen'); } catch(e){}
+}
+function stop(ended){
+  if (!S.playing) return;
+  S.playing = false; clearInterval(timer); cancelAnimationFrame(raf); endWait();
+  $('icoPlay').setAttribute('d', 'M7 4.5v15l13-7.5z'); $('btnPlay').setAttribute('aria-label', 'Iniciar');
+  if (master) { const m = master; m.gain.setTargetAtTime(0, ctx.currentTime, 0.01); master = ctx.createGain(); master.gain.value = 0.9; master.connect(ctx.destination); setTimeout(() => m.disconnect(), 400); }
+  try { if (wake) { wake.release(); wake = null; } } catch(e){}
+  if (S.tl) { S.q = ended ? 0 : S.tl.seq[Motor.locate(S.tl, Math.min(S.q, S.tl.total - 1e-6))].start; lastK = -1; draw(true); }
+  setDot(-1, false);
+}
+
+/* ---------- Modo espera: escucha el saxo y avanza cuando suena la nota escrita ---------- */
+const W = { on: false, stream: null, src: null, an: null, buf: null, idx: 0, hold: 0, needGap: false, minRms: 1, refRms: 0, timer: 0, log: [] };
+function earShow(html){ const e = $('ear'); e.hidden = false; $('dots').hidden = true; e.innerHTML = html; }
+async function startWait(){
+  if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) { toast('Aquí no hay acceso al micrófono. El modo espera funciona con la app instalada en la tablet.'); return; }
+  try {
+    W.stream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: false, noiseSuppression: false, autoGainControl: false } });
+  } catch(e) {
+    toast(e && e.name === 'NotAllowedError' ? 'El micrófono está bloqueado. Si usas la app instalada, da permiso de micrófono en los ajustes del sitio.' : 'No se ha podido abrir el micrófono.');
+    return;
+  }
+  try {
+    if (!ctx) { ctx = new (window.AudioContext || window.webkitAudioContext)(); master = ctx.createGain(); master.gain.value = 0.9; master.connect(ctx.destination); }
+    if (ctx.state === 'suspended') await ctx.resume();
+  } catch(e) { endWait(); toast('El navegador no deja usar el audio.'); return; }
+  W.src = ctx.createMediaStreamSource(W.stream); W.an = ctx.createAnalyser(); W.an.fftSize = 2048; W.src.connect(W.an);
+  W.buf = new Float32Array(W.an.fftSize);
+  const notes = S.tl.notes;
+  if (S.q >= S.tl.total - 1e-6) S.q = 0;
+  let i = 0; while (i < notes.length && notes[i].q < S.q - 1e-6) i++;
+  if (i >= notes.length) { endWait(); toast('No quedan notas desde este compás.'); return; }
+  W.idx = i; W.hold = 0; W.needGap = false; W.on = true; W.log = [];
+  S.playing = true; $('icoPlay').setAttribute('d', 'M6 5h12v14H6z'); $('btnPlay').setAttribute('aria-label', 'Parar');
+  S.q = notes[i].q; lastK = -1; draw(true);
+  W.timer = setInterval(waitTick, 20);
+  try { if (navigator.wakeLock) wake = await navigator.wakeLock.request('screen'); } catch(e){}
+}
+function endWait(){
+  clearInterval(W.timer); W.on = false;
+  try { if (W.src) W.src.disconnect(); } catch(e){}
+  if (W.stream) W.stream.getTracks().forEach(t => t.stop());
+  W.stream = W.src = W.an = null;
+  $('ear').hidden = true; $('dots').hidden = false;
+}
+function waitTick(){
+  if (!W.on) return;
+  const notes = S.tl.notes, n = notes[W.idx], tr = S.score.transpose;
+  W.an.getFloatTimeDomainData(W.buf);
+  const p = Motor.detectPitch(W.buf, ctx.sampleRate);
+  let match = false, heard = '';
+  if (p.f > 0) {
+    const m = 69 + 12 * Math.log2(p.f / 440), dev = m - (n.midi + tr);
+    match = Math.abs(dev) <= 0.5;
+    const cents = Math.round((m - Math.round(m)) * 100);
+    heard = '<b class="' + (match ? 'ok' : '') + '">' + Motor.midiName(m - tr) + '</b> ' + (cents > 0 ? '+' : '') + cents;
+  }
+  // Dos notas iguales seguidas: exige un nuevo ataque (corte o bajada y subida del sonido)
+  if (W.needGap) {
+    W.minRms = Math.min(W.minRms, p.rms);
+    if (!match || (W.minRms < 0.6 * W.refRms && p.rms > 1.3 * W.minRms)) W.needGap = false;
+  }
+  if (match && !W.needGap) W.hold++; else W.hold = 0;
+  if (W.hold >= 3) {
+    W.log.push(W.idx); W.idx++; W.hold = 0;
+    if (W.idx >= notes.length) { stop(true); return; }
+    const nx = notes[W.idx];
+    W.needGap = nx.midi === n.midi; W.minRms = p.rms; W.refRms = p.rms;
+    S.q = nx.q; draw();
+  }
+  earShow('Toca <b>' + notes[W.idx].name + '</b>' + (heard ? ' · oigo ' + heard : ''));
+}
+function setBpm(v, silent){
+  v = Math.max(40, Math.min(220, Math.round(v)));
+  if (S.playing && ctx) { const q = qNow(); anchorQ = q; anchorT = ctx.currentTime; }
+  S.bpm = v; $('bpm').textContent = v; $('rng').value = v;
+  if (!silent && S.entry) store.set('bpm.' + S.entry.id, v);
+}
+
+/* ---------- Controles ---------- */
+$('btnPlay').onclick = () => S.playing ? stop() : play();
+$('btnStart').onclick = () => { stop(); S.q = 0; lastK = -1; draw(true); if (S.view === 'pdf') showPage(0); else stage.scrollTo(0, 0); };
+$('tDown').onclick = () => setBpm(S.bpm - 2); $('tUp').onclick = () => setBpm(S.bpm + 2);
+$('rng').oninput = e => setBpm(+e.target.value);
+let taps = [];
+$('tap').onclick = () => { const n = performance.now(); taps = taps.filter(t => n - t < 2500); taps.push(n); if (taps.length >= 3) setBpm(60000 * (taps.length - 1) / (taps[taps.length - 1] - taps[0])); };
+const OPT = { oNegra: 'negra', oRitmo: 'ritmo', oMelodia: 'melodia', oEntrada: 'entrada', oBarra: 'barra', oEspera: 'espera' };
+for (const id in OPT) {
+  $(id).setAttribute('aria-pressed', S.opts[OPT[id]]);
+  $(id).onclick = () => { const k = OPT[id]; if (k === 'espera' && S.playing) stop(); S.opts[k] = !S.opts[k]; $(id).setAttribute('aria-pressed', S.opts[k]); store.set('opts', S.opts); draw(true); };
+}
+$('meter').onchange = e => { S.meter = +e.target.value; buildDots(); };
+$('goto').onchange = e => { if (e.target.value !== '') seekMeasure(+e.target.value); e.target.value = ''; };
+$('vScore').onclick = () => setView('score'); $('vPdf').onclick = () => setView('pdf');
+$('zOut').onclick = () => setZoom(S.zoom - 0.1); $('zIn').onclick = () => setZoom(S.zoom + 0.1);
+$('mPage').onclick = () => { S.pdfMode = 'page'; store.set('pdfMode', 'page'); setView('pdf'); };
+$('mWidth').onclick = () => { S.pdfMode = 'width'; store.set('pdfMode', 'width'); setView('pdf'); };
+$('btnFull').onclick = async () => { try { if (document.fullscreenElement) await document.exitFullscreen(); else await document.documentElement.requestFullscreen(); } catch(e) { toast('Este visor no permite la pantalla completa. Usa el modo atril (botón de la derecha).'); } };
+$('btnAtril').onclick = () => { document.body.classList.toggle('atril'); setTimeout(onResize, 50); };
+$('btnLib').onclick = openLib; $('btnCloseLib').onclick = closeLib; $('scrim').onclick = closeLib;
+$('btnAdd').onclick = () => { attachTo = null; $('file').click(); };
+$('file').onchange = e => { const f = Array.from(e.target.files || []); e.target.value = ''; if (f.length) addFiles(f); };
+
+// Tocar un compás de la partitura coloca ahí el inicio
+$('osmd').addEventListener('click', ev => {
+  if (!S.geomScore) return;
+  const r = $('osmdWrap').getBoundingClientRect(), x = ev.clientX - r.left, y = ev.clientY - r.top;
+  const i = S.geomScore.findIndex(g => g.w > 0 && x >= g.x && x <= g.x + g.w && y >= g.y - g.h && y <= g.y + 2 * g.h);
+  if (i >= 0) seekMeasure(i);
+});
+// PDF: tocar a la derecha o a la izquierda pasa la página
+pdfView.addEventListener('click', ev => {
+  const r = stage.getBoundingClientRect(), f = (ev.clientX - r.left) / r.width;
+  if (f > 0.6) turn(1); else if (f < 0.4) turn(-1);
+});
+stage.addEventListener('scroll', () => { if (S.view === 'pdf') updatePageNo(); }, { passive: true });
+// Teclado y pedales Bluetooth (envían flechas o Re Pág / Av Pág)
+document.addEventListener('keydown', ev => {
+  if (/^(INPUT|SELECT|TEXTAREA)$/.test(ev.target.tagName) && ev.target.type !== 'range') return;
+  if (ev.key === ' ') { ev.preventDefault(); S.playing ? stop() : play(); }
+  else if (ev.key === 'PageDown' || ev.key === 'ArrowRight' || ev.key === 'ArrowDown') { ev.preventDefault(); turn(1); }
+  else if (ev.key === 'PageUp' || ev.key === 'ArrowLeft' || ev.key === 'ArrowUp') { ev.preventDefault(); turn(-1); }
+  else if (ev.key === 'Escape') closeLib();
+});
+let rsT = 0;
+function onResize(){ if (S.view === 'score') renderScore(); else renderPdf(); }
+window.addEventListener('resize', () => { clearTimeout(rsT); rsT = setTimeout(onResize, 220); });
+
+/* ---------- Arranque ---------- */
+if ('serviceWorker' in navigator && window.top === window && /^https?:$/.test(location.protocol)) {
+  try { navigator.serviceWorker.register('sw.js').catch(() => {}); } catch(e){}
+}
+(async function init(){
+  await Lib.open();
+  if (!Lib.db) $('storeNote').textContent = 'Este navegador no deja guardarlas: se pierden al cerrar la página.';
+  await loadDemoData(); demoOk = !!(DEMO.hasXml || DEMO.hasPdf);
+  const list = await entries();
+  const last = store.get('last', '');
+  const e = list.find(x => x.id === last) || list[0];
+  if (e) await openEntry(e); else closeEntry();
+  window.__atril = { S, W, play, stop, seekMeasure, setView, setBpm };
+})();
+})();
+</script>
+</body>
+</html>
