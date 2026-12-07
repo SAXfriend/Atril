@@ -104,24 +104,26 @@ Todo se habla aquí mismo, en GitHub, en la pestaña **[Issues](https://github.c
 
 Antes de abrir uno nuevo, mira si alguien ya ha escrito sobre lo mismo y añade ahí tu comentario.
 
-## Para quien quiera mejorar el código
+## Cómo está hecha
 
-La app es una página web sin paso de compilación: se edita y se abre.
+El código está a la vista para quien quiera saber cómo funciona. Es una página web sin paso de compilación.
 
 | Archivo | Contenido |
 |---|---|
 | `index.html` | Interfaz, biblioteca, vistas, reproducción y modo espera. |
 | `engine.js` | Lectura del MusicXML, orden de repeticiones y saltos, línea de tiempo y detección de altura. |
 | `sw.js`, `manifest.webmanifest`, `icons/` | Instalación y uso sin conexión. |
-| `lib/` | Bibliotecas de terceros. |
+| `lib/` | Bibliotecas de terceros, con sus licencias. |
 
-Para probarla en tu ordenador, sirve la carpeta con cualquier servidor web local (por ejemplo `python3 -m http.server`) y abre `http://localhost:8000`. En `localhost` el micrófono funciona; abriendo el archivo directamente, no.
+## Licencia
 
-Las propuestas de cambio se envían como *pull request*. Si es un cambio grande, abre antes un *issue* para comentarlo.
+Cualquiera puede **usar** la app gratis. **No se permite copiarla, modificarla ni redistribuirla** sin autorización escrita. Las condiciones completas están en el archivo [LICENSE](LICENSE).
+
+Si quieres proponer una mejora, cuéntala en [Issues](https://github.com/SAXfriend/Atril/issues).
 
 ## Créditos
 
 - [OpenSheetMusicDisplay](https://github.com/opensheetmusicdisplay/opensheetmusicdisplay) dibuja la partitura a partir del MusicXML.
 - [PDF.js](https://github.com/mozilla/pdf.js), de Mozilla, muestra los PDF.
 
-Cada una se distribuye con su propia licencia.
+Cada una se distribuye con su propia licencia, incluida en la carpeta `lib/`.

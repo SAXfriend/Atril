@@ -1,0 +1,30 @@
+Atril de partituras
+Copyright © 2026 SAXfriend. Todos los derechos reservados.
+
+1. Uso permitido
+   Cualquier persona puede usar gratuitamente la aplicación tal como se publica en
+   https://saxfriend.github.io/Atril/, instalarla en sus dispositivos desde esa dirección
+   y consultar este código para saber cómo funciona.
+
+2. Lo que no se permite sin autorización escrita del titular
+   - Copiar o redistribuir la aplicación o su código, en todo o en parte.
+   - Modificarla o crear obras derivadas de ella.
+   - Publicarla o alojarla en otro sitio, o integrarla en otro producto.
+   - Venderla o cobrar por su uso.
+
+3. Bibliotecas de terceros
+   La carpeta lib/ contiene OpenSheetMusicDisplay (licencia BSD de 3 cláusulas) y PDF.js
+   (licencia Apache 2.0). Esas bibliotecas pertenecen a sus autores y se rigen por sus
+   propias licencias, incluidas en esa misma carpeta. Las restricciones de este documento
+   se aplican solo al resto del código.
+
+4. Sugerencias y aportaciones
+   Las propuestas de mejora se hacen en la pestaña Issues del repositorio. Quien envía una
+   sugerencia o un cambio acepta que el titular pueda incorporarlo a la aplicación sin
+   contraprestación.
+
+5. Sin garantía
+   La aplicación se ofrece tal cual, sin garantía de ningún tipo. El titular no responde de
+   los daños o pérdidas derivados de su uso, incluida la pérdida de las partituras guardadas.
+
+Para pedir autorización, abre un issue en https://github.com/SAXfriend/Atril/issues.
