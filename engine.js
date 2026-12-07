@@ -44,6 +44,19 @@
     out.f = sr / t; return out;
   }
 
+  /* Saltos (D.C., D.S., To Coda, Fine) y sus destinos (segno, coda). Una marca al principio del compás
+     actúa en la barra anterior, como las escribe Dorico; en otro punto, al terminar ese compás. */
+  function jumpMarks(M, snd, pos) {
+    const j = {};
+    if (snd.getAttribute('dacapo') === 'yes') j.dacapo = true;
+    if (snd.getAttribute('dalsegno')) j.dalsegno = true;
+    if (snd.getAttribute('tocoda')) j.tocoda = true;
+    if (snd.getAttribute('fine')) j.fine = true;
+    if (snd.getAttribute('segno')) M.segno = true;
+    if (snd.getAttribute('coda')) M.coda = true;
+    if (Object.keys(j).length) { if (pos === 0) M.jb = Object.assign(M.jb || {}, j); else M.ja = Object.assign(M.ja || {}, j); }
+  }
+
   function parseScore(xmlText) {
     const doc = new DOMParser().parseFromString(xmlText, 'application/xml');
     if (doc.querySelector('parsererror')) throw new Error('El archivo no es un MusicXML válido.');
@@ -77,7 +90,8 @@
         i: mi, number: mEl.getAttribute('number') || String(mi + 1),
         width: parseFloat(mEl.getAttribute('width')),
         events: [], labels: [], repeatStart: false, repeatEnd: false, repeatTimes: 2,
-        endStart: null, endStop: false, ending: null, multiRest: 0
+        endStart: null, endStop: false, ending: null, multiRest: 0,
+        jb: null, ja: null, segno: false, coda: false
       };
       let pos = 0, maxPos = 0, lastOnset = 0, newSystem = mi === 0, newPage = false, sl = null;
 
@@ -129,10 +143,12 @@
           case 'forward': pos += num(el, 'duration', 0); maxPos = Math.max(maxPos, pos); break;
           case 'sound':
             if (tempo === null && el.getAttribute('tempo')) tempo = parseFloat(el.getAttribute('tempo'));
+            jumpMarks(M, el, pos);
             break;
           case 'direction': {
             const snd = kid(el, 'sound');
             if (tempo === null && snd && snd.getAttribute('tempo')) tempo = parseFloat(snd.getAttribute('tempo'));
+            if (snd) jumpMarks(M, snd, pos);
             for (const dt of kids(el, 'direction-type')) {
               const met = kid(dt, 'metronome');
               if (tempo === null && met) {
@@ -234,22 +250,41 @@
   function buildTimeline(score) {
     const ms = score.measures, n = ms.length;
     const seq = [];
+    const segnoIdx = ms.findIndex(m => m.segno), codaIdx = ms.findIndex(m => m.coda);
     let i = 0, repStart = 0, pass = 1, pendingReset = false, guard = 0;
+    // Tras un D.C. o D.S. no se hacen las repeticiones (se toca la última casilla) hasta saltar a la coda
+    let jumped = false, codaTaken = false, noRep = false;
+    const jump = j => {
+      if (!j) return -1;
+      if (!jumped && (j.dacapo || j.dalsegno)) { jumped = true; noRep = true; return j.dalsegno && segnoIdx >= 0 ? segnoIdx : 0; }
+      if (jumped && !codaTaken && j.tocoda && codaIdx >= 0) { codaTaken = true; noRep = false; return codaIdx; }
+      if (jumped && j.fine) return -2;
+      return -1;
+    };
+    const land = t => { i = t; repStart = t; pass = 1; pendingReset = false; };
     while (i < n && guard++ < 20000) {
       const M = ms[i];
+      let t = jump(M.jb);
+      if (t === -2) break;
+      if (t >= 0) { land(t); continue; }
       if (M.repeatStart && repStart !== i) { repStart = i; pass = 1; pendingReset = false; }
       if (pendingReset && !M.ending) { pass = 1; pendingReset = false; }
-      if (M.ending && !M.ending.includes(pass)) {
-        if (M.repeatEnd && pass >= M.repeatTimes) { pendingReset = true; repStart = i + 1; }
+      if (M.ending && (noRep ? M.ending.includes(1) : !M.ending.includes(pass))) {
+        if (M.repeatEnd && (noRep || pass >= M.repeatTimes)) { pendingReset = true; repStart = i + 1; }
         i++; continue;
       }
       seq.push({ mi: i, pass, start: 0 });
       if (M.repeatEnd) {
-        if (pass < M.repeatTimes) { pass++; i = repStart; continue; }
+        if (!noRep && pass < M.repeatTimes) { pass++; i = repStart; continue; }
         pendingReset = true; repStart = i + 1;
       }
+      t = jump(M.ja);
+      if (t === -2) break;
+      if (t >= 0) { land(t); continue; }
       i++;
     }
+    const seen = {};
+    for (const s of seq) s.nth = seen[s.mi] = (seen[s.mi] || 0) + 1;
 
     const beats = [], onsets = [], notes = [];
     const open = {};
