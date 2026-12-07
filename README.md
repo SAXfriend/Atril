@@ -1,8 +1,127 @@
 # Atril de partituras
 
-Lector de partituras para tablet: muestra MusicXML y PDF, marca los tiempos con una barra sobre la partitura,
-lleva metrónomo (negra y ritmo) y tiene un modo espera que escucha el instrumento y avanza cuando suena la nota escrita.
+Lector de partituras para tablet pensado para estudiar: muestra la partitura, marca los tiempos con una barra que avanza sobre ella, lleva metrónomo y puede escuchar el instrumento para avanzar cuando suena la nota escrita.
 
-App: https://saxfriend.github.io/Atril/
+**Abrir la app: https://saxfriend.github.io/Atril/**
 
-Las partituras que se añaden se guardan solo en el dispositivo.
+> **Estado actual:** la app está pensada y probada solo para **saxofón alto**, en una tablet Android con Chrome. Otros instrumentos no se han probado todavía.
+
+## Qué hace
+
+- **Lee MusicXML** y dibuja la partitura adaptada al ancho de la pantalla, con zoom.
+- **Muestra PDF** como un lector normal, con pase de página tocando la pantalla o con un pedal Bluetooth.
+- **Barra de tiempos**: una barra recorre la partitura de figura en figura y pasa de sistema y de página sola.
+- **Metrónomo**: clic de negra con acento en el primer tiempo, clic de ritmo en cada entrada de nota y compás de entrada antes de empezar.
+- **Melodía**: puede tocar la parte para oír cómo suena, ya transportada a la altura real del saxo alto.
+- **Modo espera**: escucha el saxo por el micrófono y la barra solo avanza cuando tocas la nota escrita. Indica qué nota espera, cuál oye y cómo va de afinación.
+- **Sigue la forma de la obra**: repeticiones, casillas de 1ª y 2ª vez, D.C., D.S., coda y Fine.
+- **Biblioteca**: guarda tus partituras en el dispositivo y funciona sin conexión una vez instalada.
+
+## Instalar en la tablet
+
+1. Abre https://saxfriend.github.io/Atril/ en Chrome.
+2. En el menú de Chrome (los tres puntos), elige **Añadir a pantalla de inicio** o **Instalar aplicación**.
+3. Ábrela desde el icono nuevo. A partir de ahí funciona como una app y no necesita conexión.
+
+También se puede usar en un ordenador, abriendo la misma dirección en el navegador.
+
+## Uso rápido
+
+1. **Añade una partitura.** Toca el botón de las tres rayas (arriba a la izquierda) para abrir la biblioteca y pulsa **Añadir partituras**. Elige el archivo MusicXML, el PDF o los dos a la vez; si los eliges juntos quedan unidos en una sola partitura.
+2. **Elige la vista.** **Partitura** dibuja el MusicXML; **PDF** muestra tu PDF tal como está impreso.
+3. **Pon el tempo** con los botones **−** y **+**, con la barra deslizante, o tocando **Marcar** varias veces al pulso que quieras.
+4. **Pulsa el botón redondo** para empezar y otra vez para parar. Al parar, la barra vuelve al principio del compás en el que estaba.
+5. **Para empezar desde otro sitio**, toca un compás en la vista Partitura o usa el desplegable **Ir a…**, que lista los rótulos de la partitura.
+
+### Los botones de abajo
+
+| Botón | Qué hace cuando está encendido |
+|---|---|
+| **Negra** | Suena el clic del metrónomo en cada tiempo, con acento en el primero. |
+| **Ritmo** | Suena un clic más agudo cada vez que entra una nota, para oír el ritmo escrito. |
+| **Melodía** | Suena la parte, a la altura real del saxo alto. |
+| **Espera** | Modo espera: la app escucha el micrófono y no avanza hasta que tocas la nota (ver abajo). |
+| **Entrada** | Antes de empezar suena un compás entero de clics para coger el tempo. |
+| **Barra** | Muestra la barra de tiempos sobre la partitura. |
+
+Un botón está encendido cuando tiene el punto relleno y el borde de color.
+
+El botón de las dos flechas (abajo a la derecha) es el **modo atril**: oculta casi todos los controles para dejar más sitio a la partitura.
+
+### Modo espera
+
+Sirve para estudiar un pasaje despacio, a tu ritmo.
+
+1. Enciende **Espera** y pulsa el botón redondo.
+2. La primera vez, el navegador pide permiso para usar el micrófono. Acéptalo.
+3. La barra se coloca en la primera nota y se queda quieta. Debajo del número de compás aparece, por ejemplo, «Toca Fa♯ · oigo Fa♯ +12»: la nota que espera, la que oye y la desviación de afinación en centésimas de semitono.
+4. Cuando tocas la nota correcta, la barra pasa a la siguiente. Los silencios los salta sola.
+
+Detalles útiles:
+
+- Los nombres de nota son los de la partitura escrita para saxo alto, no el sonido real.
+- Da por buena la nota con un margen de medio semitono.
+- Si hay dos notas iguales seguidas, hay que volver a atacar la segunda (picarla o cortar el sonido).
+- En este modo no suenan el metrónomo ni la melodía, y **Entrada** no tiene efecto.
+- El sonido del micrófono se analiza en el propio dispositivo y no se envía a ningún sitio.
+
+### Pasar página
+
+- En la vista PDF, toca el lado derecho de la pantalla para avanzar y el izquierdo para retroceder. **Página** ajusta la hoja entera a la pantalla; **Ancho** la ajusta al ancho y se desplaza en vertical.
+- Con un pedal Bluetooth o un teclado: flechas o Re Pág / Av Pág. La barra espaciadora inicia y para.
+- Con la barra de tiempos en marcha, la partitura avanza sola.
+
+## Preparar las partituras
+
+**MusicXML.** Es el formato que permite la barra de tiempos, el clic de ritmo, la melodía y el modo espera. Lo exportan los programas de notación: Dorico, MuseScore, Sibelius, Finale… Tiene que ser MusicXML **sin comprimir** (`.musicxml` o `.xml`); el comprimido (`.mxl`) no se abre.
+
+**PDF.** Cualquier PDF se puede ver y pasar de página. Si solo tienes el PDF, la app funciona como lector con metrónomo de negra.
+
+**Barra de tiempos sobre el PDF.** Solo aparece si el PDF y el MusicXML salen de la misma maquetación: misma particella, mismas páginas, mismos saltos de sistema. Está comprobado con archivos exportados desde Dorico. Si no coinciden, la app avisa y la barra se ve únicamente en la vista Partitura.
+
+**Partituras en papel o escaneadas.** Hay que pasarlas antes a MusicXML con un programa de reconocimiento de partituras, por ejemplo [Audiveris](https://github.com/Audiveris/audiveris), que es libre. El resultado casi siempre necesita corrección a mano en un programa de notación.
+
+## Limitaciones conocidas
+
+- Solo saxofón alto, y una sola voz: el modo espera reconoce una nota cada vez, no acordes.
+- Si el MusicXML tiene varias partes, se usa la primera.
+- Los cambios de tempo dentro de la obra no se siguen: el tempo es el que marques tú. Si el archivo no trae tempo, arranca a 100 negras por minuto.
+- El modo espera no sigue al músico a tempo: si fallas una nota, la barra se queda en ella hasta que la das.
+- El modo espera está en pruebas con instrumento real; puede necesitar ajustes según el micrófono y el ruido de la sala.
+- La biblioteca se guarda en el navegador de cada dispositivo. No se sincroniza entre dispositivos y se pierde si se borran los datos del navegador, así que conserva tus archivos originales.
+
+## Privacidad
+
+Las partituras que añades se quedan en tu dispositivo. La app no tiene servidor propio, no pide registro y no envía partituras ni sonido a ningún sitio.
+
+## Dudas, fallos y sugerencias
+
+Todo se habla aquí mismo, en GitHub, en la pestaña **[Issues](https://github.com/SAXfriend/Atril/issues)** de este repositorio. Hace falta una cuenta de GitHub, que es gratuita.
+
+1. Entra en [Issues](https://github.com/SAXfriend/Atril/issues) y pulsa **New issue**.
+2. Pon un título corto y cuenta qué pasa o qué propones.
+3. Si es un fallo, ayuda mucho indicar el dispositivo y navegador, qué partitura era (y adjuntarla si puedes), qué botones tenías encendidos y qué esperabas que ocurriera.
+
+Antes de abrir uno nuevo, mira si alguien ya ha escrito sobre lo mismo y añade ahí tu comentario.
+
+## Para quien quiera mejorar el código
+
+La app es una página web sin paso de compilación: se edita y se abre.
+
+| Archivo | Contenido |
+|---|---|
+| `index.html` | Interfaz, biblioteca, vistas, reproducción y modo espera. |
+| `engine.js` | Lectura del MusicXML, orden de repeticiones y saltos, línea de tiempo y detección de altura. |
+| `sw.js`, `manifest.webmanifest`, `icons/` | Instalación y uso sin conexión. |
+| `lib/` | Bibliotecas de terceros. |
+
+Para probarla en tu ordenador, sirve la carpeta con cualquier servidor web local (por ejemplo `python3 -m http.server`) y abre `http://localhost:8000`. En `localhost` el micrófono funciona; abriendo el archivo directamente, no.
+
+Las propuestas de cambio se envían como *pull request*. Si es un cambio grande, abre antes un *issue* para comentarlo.
+
+## Créditos
+
+- [OpenSheetMusicDisplay](https://github.com/opensheetmusicdisplay/opensheetmusicdisplay) dibuja la partitura a partir del MusicXML.
+- [PDF.js](https://github.com/mozilla/pdf.js), de Mozilla, muestra los PDF.
+
+Cada una se distribuye con su propia licencia.
