@@ -488,7 +488,7 @@ function draw(force){
   const k = Motor.locate(S.tl, q), e = S.tl.seq[k], M = S.score.measures[e.mi], local = q - e.start;
   if (k !== lastK || force) {
     const times = S.tl.seq.filter(s => s.mi === e.mi).length;
-    $('hud').textContent = 'Compás ' + M.number + (times > 1 ? ' · ' + e.nth + 'ª vez' : '');
+    $('hud').textContent = 'Compás ' + M.number + (times > 1 ? ' · ' + e.pass + 'ª vez' : '');
     if ($('dots').children.length !== Math.min(12, Math.max(1, Math.round(M.lenQ / Motor.beatUnit(M))))) buildDots();
   }
   $('prog').firstElementChild.style.width = (100 * q / S.tl.total).toFixed(2) + '%';

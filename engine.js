@@ -1,5 +1,5 @@
 /* Motor de tiempos: lee un MusicXML (partwise) y lo convierte en una línea de tiempo
-   ya desplegada (repeticiones y casillas), con pulsos, entradas de nota y, si el archivo
+   ya desplegada (repeticiones, casillas y saltos D.C., D.S., coda y Fine), con pulsos, entradas de nota y, si el archivo
    la trae (Dorico, Sibelius, Finale), la maquetación de página para situar cada compás
    sobre el PDF impreso. Tiempos en negras. */
 (function (g) {
@@ -18,6 +18,34 @@
   const ES12 = ['Do', 'Do♯', 'Re', 'Mi♭', 'Mi', 'Fa', 'Fa♯', 'Sol', 'Sol♯', 'La', 'Si♭', 'Si'];
   const noteName = (step, alter) => (ES[step] || step) + (alter > 0 ? '♯'.repeat(alter) : alter < 0 ? '♭'.repeat(-alter) : '');
   const midiName = m => ES12[((Math.round(m) % 12) + 12) % 12];
+
+  /* Saltos (D.C., D.S., al Coda, Fine). Clasifica el texto o el signo de una indicación. */
+  const GLYPH = /[\uE000-\uF8FF]|\uD834[\uDD00-\uDDFF]/g;
+  function navOfText(raw) {
+    const s = raw.replace(GLYPH, ' ').replace(/\s+/g, ' ').trim();
+    const hasCoda = /\uE048|\uD834\uDD0C/.test(raw), hasSegno = /\uE047|\uD834\uDD0B/.test(raw);
+    let m;
+    if ((m = /^(d\.\s*c\.?|dc\b|da\s+capo)/i.exec(s))) return { kind: 'jump', to: 'capo', coda: /coda/i.test(s) || hasCoda, fine: /\bfine?\b/i.test(s) };
+    if ((m = /^(d\.\s*s\.?|ds\b|dal\s+segno|dal\b|al\s+segno)/i.exec(s))) return { kind: 'jump', to: 'segno', coda: /coda/i.test(s) || hasCoda, fine: /\bfine?\b/i.test(s) };
+    if (/^(to|al|alla|a la|a)\s+coda\b/i.test(s) || (hasCoda && /^(to|al|alla|a la|a)$/i.test(s))) return { kind: 'tocoda' };
+    if (/^coda\b/i.test(s)) return { kind: 'coda' };
+    if (/^(fine|fin)\.?$/i.test(s)) return { kind: 'fine' };
+    if (!s && hasCoda) return { kind: 'codaSign' };
+    if (!s && hasSegno) return { kind: 'segno' };
+    return null;
+  }
+  function navOfSound(snd) {
+    const out = [];
+    if (!snd) return out;
+    const a = n => snd.getAttribute(n);
+    if (a('dacapo') === 'yes') out.push({ kind: 'jump', to: 'capo', soft: true });
+    if (a('dalsegno')) out.push({ kind: 'jump', to: 'segno', name: a('dalsegno'), soft: true });
+    if (a('segno')) out.push({ kind: 'segno', name: a('segno') });
+    if (a('tocoda')) out.push({ kind: 'tocoda' });
+    if (a('coda')) out.push({ kind: 'coda' });
+    if (a('fine')) out.push({ kind: 'fine' });
+    return out;
+  }
 
   /* Altura de un sonido monofónico por el método YIN. Devuelve { f, rms }; f = 0 si no hay nota clara. */
   function detectPitch(buf, sr, fmin, fmax) {
@@ -42,19 +70,6 @@
     const a = d[best - 1], b = d[best], c = d[best + 1], den = a - 2 * b + c;
     const t = den !== 0 && best > tMin ? best + (a - c) / (2 * den) : best;
     out.f = sr / t; return out;
-  }
-
-  /* Saltos (D.C., D.S., To Coda, Fine) y sus destinos (segno, coda). Una marca al principio del compás
-     actúa en la barra anterior, como las escribe Dorico; en otro punto, al terminar ese compás. */
-  function jumpMarks(M, snd, pos) {
-    const j = {};
-    if (snd.getAttribute('dacapo') === 'yes') j.dacapo = true;
-    if (snd.getAttribute('dalsegno')) j.dalsegno = true;
-    if (snd.getAttribute('tocoda')) j.tocoda = true;
-    if (snd.getAttribute('fine')) j.fine = true;
-    if (snd.getAttribute('segno')) M.segno = true;
-    if (snd.getAttribute('coda')) M.coda = true;
-    if (Object.keys(j).length) { if (pos === 0) M.jb = Object.assign(M.jb || {}, j); else M.ja = Object.assign(M.ja || {}, j); }
   }
 
   function parseScore(xmlText) {
@@ -90,8 +105,7 @@
         i: mi, number: mEl.getAttribute('number') || String(mi + 1),
         width: parseFloat(mEl.getAttribute('width')),
         events: [], labels: [], repeatStart: false, repeatEnd: false, repeatTimes: 2,
-        endStart: null, endStop: false, ending: null, multiRest: 0,
-        jb: null, ja: null, segno: false, coda: false
+        endStart: null, endStop: false, ending: null, multiRest: 0, navs: []
       };
       let pos = 0, maxPos = 0, lastOnset = 0, newSystem = mi === 0, newPage = false, sl = null;
 
@@ -143,13 +157,15 @@
           case 'forward': pos += num(el, 'duration', 0); maxPos = Math.max(maxPos, pos); break;
           case 'sound':
             if (tempo === null && el.getAttribute('tempo')) tempo = parseFloat(el.getAttribute('tempo'));
-            jumpMarks(M, el, pos);
+            for (const nv of navOfSound(el)) { nv.pos = pos; M.navs.push(nv); }
             break;
           case 'direction': {
             const snd = kid(el, 'sound');
             if (tempo === null && snd && snd.getAttribute('tempo')) tempo = parseFloat(snd.getAttribute('tempo'));
-            if (snd) jumpMarks(M, snd, pos);
+            for (const nv of navOfSound(snd)) { nv.pos = pos; M.navs.push(nv); }
             for (const dt of kids(el, 'direction-type')) {
+              if (kid(dt, 'segno')) M.navs.push({ kind: 'segno', pos });
+              if (kid(dt, 'coda')) M.navs.push({ kind: 'codaSign', pos });
               const met = kid(dt, 'metronome');
               if (tempo === null && met) {
                 const pmn = parseFloat(text(met, 'per-minute'));
@@ -158,7 +174,9 @@
               }
               for (const w of kids(dt, 'words').concat(kids(dt, 'rehearsal'))) {
                 const s = w.textContent.replace(/\s+/g, ' ').trim();
-                if (s.length > 1) M.labels.push(s);
+                const nv = navOfText(w.textContent);
+                if (nv) { nv.pos = pos; M.navs.push(nv); if (nv.kind === 'jump' || nv.kind === 'tocoda') continue; }
+                if (s.replace(GLYPH, '').trim().length > 1) M.labels.push(s);
               }
             }
             break;
@@ -207,6 +225,7 @@
       const len = maxPos > 0 ? maxPos : nominal;
       M.lenQ = len / divisions;
       M.beats = beats; M.beatType = beatType;
+      for (const nv of M.navs) nv.atEnd = nv.pos > 0 && nv.pos >= maxPos - 1e-6;
       for (const ev of M.events) { ev.q = ev.on / divisions; ev.dq = ev.dur / divisions; }
       measures.push(M);
     });
@@ -218,6 +237,8 @@
       M.ending = cur;
       if (M.endStop) cur = null;
     }
+
+    const nav = resolveNav(measures);
 
     // Maquetación en fracciones de página
     let layout = null;
@@ -238,7 +259,52 @@
       }
     }
 
-    return { title, composer, partName, measures, transpose, tempo: tempo && tempo > 0 ? tempo : null, layout };
+    return { title, composer, partName, measures, nav, transpose, tempo: tempo && tempo > 0 ? tempo : null, layout };
+  }
+
+  /* Sitúa cada indicación de salto en su compás. Los saltos (D.C., D.S., al Coda, Fine) se ejecutan
+     al terminar un compás: si la indicación está escrita al principio del siguiente, vale para el anterior.
+     Los destinos (segno, coda) señalan el compás que empieza. */
+  function resolveNav(ms) {
+    const n = ms.length;
+    const jumps = {}, toCoda = {}, fine = {}, segnos = [], codas = [], signs = [];
+    // Compases marcados expresamente como comienzo de coda
+    const codaAt = {};
+    for (const M of ms) for (const nv of M.navs) if (nv.kind === 'coda') codaAt[nv.atEnd && M.i + 1 < n ? M.i + 1 : M.i] = true;
+    for (const M of ms) {
+      const i = M.i;
+      for (const nv of M.navs) {
+        if (nv.kind === 'jump') {
+          const here = nv.atEnd || nv.pos > 0 || M.repeatEnd || i === n - 1 || i === 0 || (codaAt[i + 1] && !codaAt[i]);
+          const at = here ? i : i - 1;
+          const old = jumps[at];
+          // El texto («D.C. al Coda») manda sobre el atributo de sonido, que no dice hasta dónde
+          if (!old || (old.soft && !nv.soft)) jumps[at] = { to: nv.to, name: nv.name || (old && old.name), coda: !!nv.coda, fine: !!nv.fine, soft: !!nv.soft };
+          else if (nv.name && !old.name) old.name = nv.name;
+        } else if (nv.kind === 'tocoda') { const at = nv.atEnd || nv.pos > 0 || i === 0 ? i : i - 1; toCoda[at] = true; }
+        else if (nv.kind === 'fine') { const at = nv.atEnd || nv.pos > 0 || i === 0 ? i : i - 1; fine[at] = true; }
+        else if (nv.kind === 'segno') { const at = nv.atEnd && i + 1 < n ? i + 1 : i; if (!segnos.some(s => s.i === at)) segnos.push({ i: at, name: nv.name }); }
+        else if (nv.kind === 'coda') { const at = nv.atEnd && i + 1 < n ? i + 1 : i; if (!codas.includes(at)) codas.push(at); }
+        else if (nv.kind === 'codaSign') signs.push({ i, atEnd: nv.atEnd, pos: nv.pos });
+      }
+    }
+    // Signo de coda suelto: el primero marca el salto y el último, dónde empieza la coda
+    const lone = signs.filter(s => {
+      const start = s.atEnd && s.i + 1 < n ? s.i + 1 : s.i, end = s.atEnd || s.pos > 0 || s.i === 0 ? s.i : s.i - 1;
+      return !codas.includes(start) && !toCoda[end] && !toCoda[s.i] && !codas.includes(s.i);
+    });
+    const hasTo = Object.keys(toCoda).length > 0;
+    lone.forEach((s, k) => {
+      const start = s.atEnd && s.i + 1 < n ? s.i + 1 : s.i, end = s.atEnd || s.pos > 0 || s.i === 0 ? s.i : s.i - 1;
+      const asStart = hasTo ? true : codas.length ? false : (lone.length > 1 ? k === lone.length - 1 : false);
+      if (asStart) { if (!codas.includes(start)) codas.push(start); } else toCoda[end] = true;
+    });
+    codas.sort((a, b) => a - b);
+    const jumpAt = Object.keys(jumps).map(Number).sort((a, b) => a - b);
+    // Sin coda marcada, la coda es lo que sigue al compás del D.C. / D.S.
+    if (!codas.length && Object.keys(toCoda).length && jumpAt.length && jumpAt[jumpAt.length - 1] + 1 < n) codas.push(jumpAt[jumpAt.length - 1] + 1);
+    for (const M of ms) delete M.navs;
+    return { jumps, toCoda, fine, segnos, codas, any: jumpAt.length > 0 };
   }
 
   // Pulso del metrónomo, en negras: negra en x/4, negra con puntillo en compases compuestos
@@ -249,42 +315,61 @@
 
   function buildTimeline(score) {
     const ms = score.measures, n = ms.length;
+    const nav = score.nav || { jumps: {}, toCoda: {}, fine: {}, segnos: [], codas: [] };
+    // Última casilla de cada grupo: la que se toca en la vuelta de un D.C. / D.S., que va sin repeticiones
+    const lastEnding = new Array(n).fill(false);
+    for (let a = 0; a < n; a++) {
+      if (!ms[a].ending) continue;
+      let b = a; while (b + 1 < n && ms[b + 1].ending === ms[a].ending) b++;
+      const fin = !(b + 1 < n && ms[b + 1].ending);
+      for (let k = a; k <= b; k++) lastEnding[k] = fin;
+      a = b;
+    }
     const seq = [];
-    const segnoIdx = ms.findIndex(m => m.segno), codaIdx = ms.findIndex(m => m.coda);
+    const used = {};
     let i = 0, repStart = 0, pass = 1, pendingReset = false, guard = 0;
-    // Tras un D.C. o D.S. no se hacen las repeticiones (se toca la última casilla) hasta saltar a la coda
-    let jumped = false, codaTaken = false, noRep = false;
-    const jump = j => {
-      if (!j) return -1;
-      if (!jumped && (j.dacapo || j.dalsegno)) { jumped = true; noRep = true; return j.dalsegno && segnoIdx >= 0 ? segnoIdx : 0; }
-      if (jumped && !codaTaken && j.tocoda && codaIdx >= 0) { codaTaken = true; noRep = false; return codaIdx; }
-      if (jumped && j.fine) return -2;
-      return -1;
-    };
-    const land = t => { i = t; repStart = t; pass = 1; pendingReset = false; };
+    let back = null;   // salto D.C. / D.S. en curso
     while (i < n && guard++ < 20000) {
       const M = ms[i];
-      let t = jump(M.jb);
-      if (t === -2) break;
-      if (t >= 0) { land(t); continue; }
-      if (M.repeatStart && repStart !== i) { repStart = i; pass = 1; pendingReset = false; }
-      if (pendingReset && !M.ending) { pass = 1; pendingReset = false; }
-      if (M.ending && (noRep ? M.ending.includes(1) : !M.ending.includes(pass))) {
-        if (M.repeatEnd && (noRep || pass >= M.repeatTimes)) { pendingReset = true; repStart = i + 1; }
-        i++; continue;
+      if (back) {
+        if (M.ending && !lastEnding[i]) { i++; continue; }
+        seq.push({ mi: i, pass: 1, start: 0 });
+      } else {
+        if (M.repeatStart && repStart !== i) { repStart = i; pass = 1; pendingReset = false; }
+        if (pendingReset && !M.ending) { pass = 1; pendingReset = false; }
+        if (M.ending && !M.ending.includes(pass)) {
+          if (M.repeatEnd && pass >= M.repeatTimes) { pendingReset = true; repStart = i + 1; }
+          i++; continue;
+        }
+        seq.push({ mi: i, pass, start: 0 });
+        if (M.repeatEnd) {
+          if (pass < M.repeatTimes) { pass++; i = repStart; continue; }
+          pendingReset = true; repStart = i + 1;
+        }
       }
-      seq.push({ mi: i, pass, start: 0 });
-      if (M.repeatEnd) {
-        if (!noRep && pass < M.repeatTimes) { pass++; i = repStart; continue; }
-        pendingReset = true; repStart = i + 1;
+      if (back) {
+        if (nav.fine[i] && !(back.coda && !back.fine)) break;
+        if (nav.toCoda[i] && !(back.fine && !back.coda)) {
+          const c = nav.codas.find(x => x > i);
+          if (c !== undefined) { i = c; back = null; pass = 1; repStart = c; pendingReset = false; continue; }
+        }
       }
-      t = jump(M.ja);
-      if (t === -2) break;
-      if (t >= 0) { land(t); continue; }
+      const J = nav.jumps[i];
+      if (J && !used[i]) {
+        used[i] = true;
+        let target = 0;
+        if (J.to === 'segno') {
+          const named = J.name ? nav.segnos.filter(s => s.name === J.name) : [];
+          const cand = (named.length ? named : nav.segnos).filter(s => s.i <= i);
+          target = cand.length ? cand[cand.length - 1].i : 0;
+        }
+        back = J; i = target; continue;
+      }
       i++;
     }
-    const seen = {};
-    for (const s of seq) s.nth = seen[s.mi] = (seen[s.mi] || 0) + 1;
+    // «vez» = número de orden de cada paso por un mismo compás
+    const count = {};
+    for (const s of seq) s.pass = count[s.mi] = (count[s.mi] || 0) + 1;
 
     const beats = [], onsets = [], notes = [];
     const open = {};
