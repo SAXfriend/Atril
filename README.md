@@ -6,16 +6,22 @@ Lector de partituras para tablet pensado para estudiar: muestra la partitura, ma
 
 > **App en desarrollo.** Funciona y se puede usar, pero está sin terminar: irá cambiando, pueden aparecer fallos y algunas funciones están todavía en pruebas.
 >
-> Por ahora está pensada y probada solo para **saxofón alto**, en una tablet Android con Chrome. Otros instrumentos no se han probado todavía.
+> Está probada con **saxofón alto**, en una tablet Android con Chrome. Desde diciembre de 2026 se puede elegir también saxofón soprano y tenor, clarinete en Si♭, trompeta en Si♭ y flauta; estos están recién añadidos y pendientes de probar con el instrumento real. Si tocas uno de ellos, cuenta cómo te va en [Issues](https://github.com/SAXfriend/Atril/issues).
+
+## Novedades
+
+- **Diciembre de 2026 · Más instrumentos y MusicXML comprimido.** Selector de instrumento en la biblioteca (saxofón soprano, alto y tenor, clarinete en Si♭, trompeta en Si♭ y flauta) y lectura de archivos `.mxl`.
+- **Diciembre de 2026 · Saltos.** La app sigue D.C., D.S., coda y Fine.
 
 ## Qué hace
 
-- **Lee MusicXML** y dibuja la partitura adaptada al ancho de la pantalla, con zoom.
+- **Lee MusicXML**, también comprimido (`.mxl`), y dibuja la partitura adaptada al ancho de la pantalla, con zoom.
 - **Muestra PDF** como un lector normal, con pase de página tocando la pantalla o con un pedal Bluetooth.
 - **Barra de tiempos**: una barra recorre la partitura de figura en figura y pasa de sistema y de página sola.
 - **Metrónomo**: clic de negra con acento en el primer tiempo, clic de ritmo en cada entrada de nota y compás de entrada antes de empezar.
-- **Melodía**: puede tocar la parte para oír cómo suena, ya transportada a la altura real del saxo alto.
-- **Modo espera**: escucha el saxo por el micrófono y la barra solo avanza cuando tocas la nota escrita. Indica qué nota espera, cuál oye y cómo va de afinación.
+- **Melodía**: puede tocar la parte para oír cómo suena, ya transportada a la altura real de tu instrumento.
+- **Varios instrumentos**: eliges el tuyo y la app oye y hace sonar las notas a su altura real.
+- **Modo espera**: escucha el instrumento por el micrófono y la barra solo avanza cuando tocas la nota escrita. Indica qué nota espera, cuál oye y cómo va de afinación.
 - **Sigue la forma de la obra**: repeticiones, casillas de 1ª y 2ª vez, D.C., D.S., coda y Fine.
 - **Biblioteca**: guarda tus partituras en el dispositivo y funciona sin conexión una vez instalada.
 
@@ -29,11 +35,12 @@ También se puede usar en un ordenador, abriendo la misma dirección en el naveg
 
 ## Uso rápido
 
-1. **Añade una partitura.** Toca el botón de las tres rayas (arriba a la izquierda) para abrir la biblioteca y pulsa **Añadir partituras**. Elige el archivo MusicXML, el PDF o los dos a la vez; si los eliges juntos quedan unidos en una sola partitura.
-2. **Elige la vista.** **Partitura** dibuja el MusicXML; **PDF** muestra tu PDF tal como está impreso.
-3. **Pon el tempo** con los botones **−** y **+**, con la barra deslizante, o tocando **Marcar** varias veces al pulso que quieras.
-4. **Pulsa el botón redondo** para empezar y otra vez para parar. Al parar, la barra vuelve al principio del compás en el que estaba.
-5. **Para empezar desde otro sitio**, toca un compás en la vista Partitura o usa el desplegable **Ir a…**, que lista los rótulos de la partitura.
+1. **Elige tu instrumento.** Toca el botón de las tres rayas (arriba a la izquierda) para abrir la biblioteca y selecciónalo en **Instrumento**. Solo hay que hacerlo una vez: la app lo recuerda.
+2. **Añade una partitura.** En la misma biblioteca, pulsa **Añadir partituras**. Elige el archivo MusicXML, el PDF o los dos a la vez; si los eliges juntos quedan unidos en una sola partitura.
+3. **Elige la vista.** **Partitura** dibuja el MusicXML; **PDF** muestra tu PDF tal como está impreso.
+4. **Pon el tempo** con los botones **−** y **+**, con la barra deslizante, o tocando **Marcar** varias veces al pulso que quieras.
+5. **Pulsa el botón redondo** para empezar y otra vez para parar. Al parar, la barra vuelve al principio del compás en el que estaba.
+6. **Para empezar desde otro sitio**, toca un compás en la vista Partitura o usa el desplegable **Ir a…**, que lista los rótulos de la partitura.
 
 ### Los botones de abajo
 
@@ -41,7 +48,7 @@ También se puede usar en un ordenador, abriendo la misma dirección en el naveg
 |---|---|
 | **Negra** | Suena el clic del metrónomo en cada tiempo, con acento en el primero. |
 | **Ritmo** | Suena un clic más agudo cada vez que entra una nota, para oír el ritmo escrito. |
-| **Melodía** | Suena la parte, a la altura real del saxo alto. |
+| **Melodía** | Suena la parte, a la altura real del instrumento elegido. |
 | **Espera** | Modo espera: la app escucha el micrófono y no avanza hasta que tocas la nota (ver abajo). |
 | **Entrada** | Antes de empezar suena un compás entero de clics para coger el tempo. |
 | **Barra** | Muestra la barra de tiempos sobre la partitura. |
@@ -49,6 +56,23 @@ También se puede usar en un ordenador, abriendo la misma dirección en el naveg
 Un botón está encendido cuando tiene el punto relleno y el borde de color.
 
 El botón de las dos flechas (abajo a la derecha) es el **modo atril**: oculta casi todos los controles para dejar más sitio a la partitura.
+
+### Instrumento
+
+En la biblioteca, el desplegable **Instrumento** indica a la app qué instrumento tocas:
+
+| Instrumento | Afinación |
+|---|---|
+| Saxofón soprano | Si♭ |
+| Saxofón alto | Mi♭ |
+| Saxofón tenor | Si♭ |
+| Clarinete en Si♭ | Si♭ |
+| Trompeta en Si♭ | Si♭ |
+| Flauta | Do |
+
+- La partitura se lee siempre **tal como está escrita**. El instrumento decide a qué altura suena cada nota escrita, y con eso trabajan la **Melodía** y el **modo espera**.
+- La app no transporta partituras: usa la parte escrita para tu instrumento. Si abres una parte escrita para un instrumento de otra afinación (por ejemplo, una parte de tenor con el alto elegido), la app lo avisa al abrirla.
+- El instrumento elegido vale para todas las partituras y se recuerda de una vez para otra.
 
 ### Modo espera
 
@@ -61,7 +85,7 @@ Sirve para estudiar un pasaje despacio, a tu ritmo.
 
 Detalles útiles:
 
-- Los nombres de nota son los de la partitura escrita para saxo alto, no el sonido real.
+- Los nombres de nota son los de la partitura escrita para tu instrumento, no el sonido real.
 - Da por buena la nota con un margen de medio semitono.
 - Si hay dos notas iguales seguidas, hay que volver a atacar la segunda (picarla o cortar el sonido).
 - En este modo no suenan el metrónomo ni la melodía, y **Entrada** no tiene efecto.
@@ -75,7 +99,7 @@ Detalles útiles:
 
 ## Preparar las partituras
 
-**MusicXML.** Es el formato que permite la barra de tiempos, el clic de ritmo, la melodía y el modo espera. Lo exportan los programas de notación: Dorico, MuseScore, Sibelius, Finale… Tiene que ser MusicXML **sin comprimir** (`.musicxml` o `.xml`); el comprimido (`.mxl`) no se abre.
+**MusicXML.** Es el formato que permite la barra de tiempos, el clic de ritmo, la melodía y el modo espera. Lo exportan los programas de notación: Dorico, MuseScore, Sibelius, Finale… Vale sin comprimir (`.musicxml` o `.xml`) y comprimido (`.mxl`), que es el que guardan por defecto MuseScore y muchas webs de partituras.
 
 **PDF.** Cualquier PDF se puede ver y pasar de página. Si solo tienes el PDF, la app funciona como lector con metrónomo de negra.
 
@@ -85,7 +109,8 @@ Detalles útiles:
 
 ## Limitaciones conocidas
 
-- Solo saxofón alto, y una sola voz: el modo espera reconoce una nota cada vez, no acordes.
+- Una sola voz: el modo espera reconoce una nota cada vez, no acordes.
+- Instrumentos disponibles: saxofón soprano, alto y tenor, clarinete en Si♭, trompeta en Si♭ y flauta. Los instrumentos graves (saxofón barítono, trombón, bajo…) todavía no están.
 - Si el MusicXML tiene varias partes, se usa la primera.
 - Los cambios de tempo dentro de la obra no se siguen: el tempo es el que marques tú. Si el archivo no trae tempo, arranca a 100 negras por minuto.
 - El modo espera no sigue al músico a tempo: si fallas una nota, la barra se queda en ella hasta que la das.

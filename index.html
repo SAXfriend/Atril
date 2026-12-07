@@ -104,6 +104,8 @@ button{cursor:pointer}
 .chip[aria-pressed="true"]{color:var(--ink);border-color:var(--accent)}
 .chip[aria-pressed="true"]::before{background:var(--accent);border-color:var(--accent)}
 select.sq{font-weight:600;font-size:14px;max-width:200px}
+.fld{display:flex;flex-direction:column;gap:6px;font-weight:600;font-size:14px}
+.fld select.sq{max-width:none;width:100%}
 .spacer{flex:1 1 0}
 body.atril #top,body.atril .chips,body.atril #tap,body.atril #rng{display:none}
 
@@ -195,9 +197,11 @@ body.atril #top,body.atril .chips,body.atril #tap,body.atril #rng{display:none}
 <aside id="drawer" hidden aria-label="Biblioteca">
   <header><h2>Biblioteca</h2><button class="ib" id="btnCloseLib" aria-label="Cerrar la biblioteca"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></header>
   <div class="body">
+    <label class="fld" for="instr">Instrumento<select class="sq" id="instr"></select></label>
+    <p class="note" id="instrNote"></p>
     <button class="primary" id="btnAdd">Añadir partituras</button>
-    <input type="file" id="file" accept=".musicxml,.xml,.pdf,application/pdf,text/xml,application/xml" multiple hidden>
-    <p class="note">Admite MusicXML sin comprimir (.musicxml, .xml) y PDF. Si eliges a la vez el MusicXML y su PDF, quedan unidos en una sola partitura. <span id="storeNote">Se guardan en este dispositivo.</span></p>
+    <input type="file" id="file" accept=".musicxml,.xml,.mxl,.pdf,application/pdf,text/xml,application/xml,application/vnd.recordare.musicxml,application/vnd.recordare.musicxml+xml,application/zip,application/octet-stream" multiple hidden>
+    <p class="note">Admite MusicXML (.musicxml, .xml y el comprimido .mxl) y PDF. Si eliges a la vez el MusicXML y su PDF, quedan unidos en una sola partitura. <span id="storeNote">Se guardan en este dispositivo.</span></p>
     <ul id="list"></ul>
   </div>
 </aside>
@@ -223,6 +227,7 @@ const store = {
 };
 Object.assign(S.opts, store.get('opts', {}));
 S.zoom = store.get('zoom', 1); S.pdfMode = store.get('pdfMode', 'page');
+S.instr = Motor.instrument(store.get('instr', 'saxo-alto'));
 
 let toastT = 0;
 function toast(msg){ const t = $('toast'); t.textContent = msg; t.hidden = false; clearTimeout(toastT); toastT = setTimeout(() => t.hidden = true, 6000); }
@@ -288,13 +293,12 @@ async function addFiles(files){
   for (const f of files) {
     const n = f.name.toLowerCase();
     if (n.endsWith('.pdf')) pdfs.push(f);
-    else if (n.endsWith('.musicxml') || n.endsWith('.xml')) xmls.push(f);
-    else if (n.endsWith('.mxl')) toast('«' + f.name + '» es un MusicXML comprimido (.mxl). Expórtalo sin comprimir (.musicxml) y vuelve a añadirlo.');
+    else if (n.endsWith('.musicxml') || n.endsWith('.xml') || n.endsWith('.mxl')) xmls.push(f);
     else toast('«' + f.name + '» no es un MusicXML ni un PDF.');
   }
   const base = f => f.name.replace(/\.[^.]+$/, '');
   const made = [];
-  const readXml = async f => { const t = await f.text(); const sc = Motor.parseScore(t); return { xml: t, title: sc.title || base(f), composer: sc.composer }; };
+  const readXml = async f => { const buf = await f.arrayBuffer(); const t = /\.mxl$/i.test(f.name) ? await Motor.readMxl(buf) : Motor.decodeXml(new Uint8Array(buf)); const sc = Motor.parseScore(t); return { xml: t, title: sc.title || base(f), composer: sc.composer }; };
   try {
     if (attachTo) {
       const e = attachTo; attachTo = null;
@@ -360,6 +364,21 @@ async function openEntry(e){
   if (v === 'pdf' && !S.pdf) v = 'score';
   await setView(v);
   buildDots(); draw(true);
+  checkInstr();
+}
+// Avisa si la partitura está escrita para un instrumento de otra afinación que el elegido
+function checkInstr(){
+  const sc = S.score; if (!sc || !sc.transposeGiven) return;
+  if ((((sc.transpose - S.instr.tr) % 12) + 12) % 12 === 0) return;
+  toast('Esta partitura está escrita para un instrumento en ' + Motor.midiName(sc.transpose) + ' y tienes elegido «' + S.instr.name + '» (en ' + S.instr.key + '). Si tocas otro instrumento, cámbialo en la biblioteca.');
+}
+function setInstr(id){
+  if (S.playing) stop();
+  S.instr = Motor.instrument(id); store.set('instr', S.instr.id);
+  $('instr').value = S.instr.id;
+  $('instrNote').textContent = S.instr.tr === 0
+    ? 'Suena lo que está escrito. La melodía y el modo espera usan esa altura.'
+    : 'Instrumento en ' + S.instr.key + ': la partitura se lee como está escrita y la app oye y hace sonar las notas a su altura real.';
 }
 
 /* ---------- Vista Partitura (MusicXML) ---------- */
@@ -568,7 +587,7 @@ function schedule(){
   const tl = S.tl;
   while (iB < tl.beats.length && tOf(tl.beats[iB].q) < horizon) { if (S.opts.negra) click(tOf(tl.beats[iB].q), tl.beats[iB].accent); iB++; }
   while (iO < tl.onsets.length && tOf(tl.onsets[iO].q) < horizon) { if (S.opts.ritmo) tic(tOf(tl.onsets[iO].q)); iO++; }
-  while (iN < tl.notes.length && tOf(tl.notes[iN].q) < horizon) { const n = tl.notes[iN]; if (S.opts.melodia) tone(tOf(n.q), n.dur * 60 / S.bpm, n.midi + S.score.transpose); iN++; }
+  while (iN < tl.notes.length && tOf(tl.notes[iN].q) < horizon) { const n = tl.notes[iN]; if (S.opts.melodia) tone(tOf(n.q), n.dur * 60 / S.bpm, n.midi + S.instr.tr); iN++; }
   if (qNow() >= tl.total) stop(true);
 }
 function frame(){
@@ -618,7 +637,7 @@ function stop(ended){
   setDot(-1, false);
 }
 
-/* ---------- Modo espera: escucha el saxo y avanza cuando suena la nota escrita ---------- */
+/* ---------- Modo espera: escucha el instrumento y avanza cuando suena la nota escrita ---------- */
 const W = { on: false, stream: null, src: null, an: null, buf: null, idx: 0, hold: 0, needGap: false, minRms: 1, refRms: 0, timer: 0, log: [] };
 function earShow(html){ const e = $('ear'); e.hidden = false; $('dots').hidden = true; e.innerHTML = html; }
 async function startWait(){
@@ -633,7 +652,7 @@ async function startWait(){
     if (!ctx) { ctx = new (window.AudioContext || window.webkitAudioContext)(); master = ctx.createGain(); master.gain.value = 0.9; master.connect(ctx.destination); }
     if (ctx.state === 'suspended') await ctx.resume();
   } catch(e) { endWait(); toast('El navegador no deja usar el audio.'); return; }
-  W.src = ctx.createMediaStreamSource(W.stream); W.an = ctx.createAnalyser(); W.an.fftSize = 2048; W.src.connect(W.an);
+  W.src = ctx.createMediaStreamSource(W.stream); W.an = ctx.createAnalyser(); W.an.fftSize = S.instr.win; W.src.connect(W.an);
   W.buf = new Float32Array(W.an.fftSize);
   const notes = S.tl.notes;
   if (S.q >= S.tl.total - 1e-6) S.q = 0;
@@ -654,9 +673,9 @@ function endWait(){
 }
 function waitTick(){
   if (!W.on) return;
-  const notes = S.tl.notes, n = notes[W.idx], tr = S.score.transpose;
+  const notes = S.tl.notes, n = notes[W.idx], tr = S.instr.tr;
   W.an.getFloatTimeDomainData(W.buf);
-  const p = Motor.detectPitch(W.buf, ctx.sampleRate);
+  const p = Motor.detectPitch(W.buf, ctx.sampleRate, S.instr.fmin, S.instr.fmax);
   let match = false, heard = '';
   if (p.f > 0) {
     const m = 69 + 12 * Math.log2(p.f / 440), dev = m - (n.midi + tr);
@@ -698,6 +717,9 @@ for (const id in OPT) {
   $(id).setAttribute('aria-pressed', S.opts[OPT[id]]);
   $(id).onclick = () => { const k = OPT[id]; if (k === 'espera' && S.playing) stop(); S.opts[k] = !S.opts[k]; $(id).setAttribute('aria-pressed', S.opts[k]); store.set('opts', S.opts); draw(true); };
 }
+for (const it of Motor.INSTRUMENTS) { const o = document.createElement('option'); o.value = it.id; o.textContent = it.name; $('instr').append(o); }
+setInstr(S.instr.id);
+$('instr').onchange = e => { setInstr(e.target.value); $('toast').hidden = true; checkInstr(); };
 $('meter').onchange = e => { S.meter = +e.target.value; buildDots(); };
 $('goto').onchange = e => { if (e.target.value !== '') seekMeasure(+e.target.value); e.target.value = ''; };
 $('vScore').onclick = () => setView('score'); $('vPdf').onclick = () => setView('pdf');

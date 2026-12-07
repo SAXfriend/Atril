@@ -1,4 +1,4 @@
-/* Motor de tiempos: lee un MusicXML (partwise) y lo convierte en una línea de tiempo
+/* Motor de tiempos: lee un MusicXML (partwise, también comprimido en .mxl) y lo convierte en una línea de tiempo
    ya desplegada (repeticiones, casillas y saltos D.C., D.S., coda y Fine), con pulsos, entradas de nota y, si el archivo
    la trae (Dorico, Sibelius, Finale), la maquetación de página para situar cada compás
    sobre el PDF impreso. Tiempos en negras. */
@@ -18,6 +18,67 @@
   const ES12 = ['Do', 'Do♯', 'Re', 'Mi♭', 'Mi', 'Fa', 'Fa♯', 'Sol', 'Sol♯', 'La', 'Si♭', 'Si'];
   const noteName = (step, alter) => (ES[step] || step) + (alter > 0 ? '♯'.repeat(alter) : alter < 0 ? '♭'.repeat(-alter) : '');
   const midiName = m => ES12[((Math.round(m) % 12) + 12) % 12];
+
+  /* Instrumentos. tr = semitonos de la nota escrita a la que suena; fmin y fmax = registro que se
+     escucha por el micrófono, en Hz, con margen; win = muestras que se analizan cada vez (más en los graves). */
+  const INSTRUMENTS = [
+    { id: 'saxo-soprano', name: 'Saxofón soprano', key: 'Si♭', tr: -2, fmin: 180, fmax: 1800, win: 2048 },
+    { id: 'saxo-alto', name: 'Saxofón alto', key: 'Mi♭', tr: -9, fmin: 100, fmax: 1600, win: 2048 },
+    { id: 'saxo-tenor', name: 'Saxofón tenor', key: 'Si♭', tr: -14, fmin: 85, fmax: 1200, win: 4096 },
+    { id: 'clarinete', name: 'Clarinete en Si♭', key: 'Si♭', tr: -2, fmin: 130, fmax: 2000, win: 2048 },
+    { id: 'trompeta', name: 'Trompeta en Si♭', key: 'Si♭', tr: -2, fmin: 140, fmax: 1500, win: 2048 },
+    { id: 'flauta', name: 'Flauta', key: 'Do', tr: 0, fmin: 220, fmax: 2500, win: 2048 }
+  ];
+  const instrument = id => INSTRUMENTS.find(x => x.id === id) || INSTRUMENTS[1];
+
+  /* MusicXML comprimido (.mxl): es un ZIP con la partitura dentro. Devuelve el texto del MusicXML. */
+  function decodeXml(u8) {
+    let enc = 'utf-8';
+    if (u8[0] === 0xFF && u8[1] === 0xFE) enc = 'utf-16le'; else if (u8[0] === 0xFE && u8[1] === 0xFF) enc = 'utf-16be';
+    return new TextDecoder(enc).decode(u8);
+  }
+  async function inflate(bytes) {
+    if (typeof DecompressionStream === 'undefined') throw new Error('Este navegador no puede abrir MusicXML comprimido (.mxl). Actualízalo o exporta la partitura sin comprimir (.musicxml).');
+    const st = new Blob([bytes]).stream().pipeThrough(new DecompressionStream('deflate-raw'));
+    return new Uint8Array(await new Response(st).arrayBuffer());
+  }
+  async function readMxl(buf) {
+    const u8 = new Uint8Array(buf), dv = new DataView(u8.buffer, u8.byteOffset, u8.byteLength);
+    const bad = new Error('El archivo .mxl está dañado o no es un MusicXML comprimido.');
+    // Índice del ZIP: está al final del archivo
+    let p = u8.length - 22;
+    const low = Math.max(0, p - 65535);
+    while (p >= low && dv.getUint32(p, true) !== 0x06054b50) p--;
+    if (p < 0 || p < low) throw bad;
+    const count = dv.getUint16(p + 10, true), files = {}, order = [];
+    let o = dv.getUint32(p + 16, true);
+    for (let k = 0; k < count; k++) {
+      if (o + 46 > u8.length || dv.getUint32(o, true) !== 0x02014b50) throw bad;
+      const nlen = dv.getUint16(o + 28, true);
+      const name = new TextDecoder().decode(u8.subarray(o + 46, o + 46 + nlen));
+      files[name] = { method: dv.getUint16(o + 10, true), size: dv.getUint32(o + 20, true), off: dv.getUint32(o + 42, true) };
+      order.push(name);
+      o += 46 + nlen + dv.getUint16(o + 30, true) + dv.getUint16(o + 32, true);
+    }
+    const get = async name => {
+      const f = files[name];
+      if (!f || f.off + 30 > u8.length || dv.getUint32(f.off, true) !== 0x04034b50) throw bad;
+      const start = f.off + 30 + dv.getUint16(f.off + 26, true) + dv.getUint16(f.off + 28, true);
+      const data = u8.subarray(start, start + f.size);
+      if (f.method === 0) return data;
+      if (f.method === 8) { try { return await inflate(data); } catch (e) { if (typeof DecompressionStream === 'undefined') throw e; throw bad; } }
+      throw bad;
+    };
+    // El archivo META-INF/container.xml dice cuál es la partitura
+    let root = '';
+    if (files['META-INF/container.xml']) {
+      const m = /<rootfile[^>]*full-path\s*=\s*["']([^"']+)["']/.exec(decodeXml(await get('META-INF/container.xml')));
+      if (m && files[m[1]]) root = m[1];
+    }
+    if (!root) root = order.find(n => !/^META-INF\//i.test(n) && /\.(musicxml|xml)$/i.test(n)) || '';
+    if (!root) throw bad;
+    return decodeXml(await get(root));
+  }
 
   /* Saltos (D.C., D.S., al Coda, Fine). Clasifica el texto o el signo de una indicación. */
   const GLYPH = /[\uE000-\uF8FF]|\uD834[\uDD00-\uDDFF]/g;
@@ -96,7 +157,7 @@
     } : null;
     let haveLayout = !!(page && isFinite(page.w) && isFinite(page.h));
 
-    let divisions = 1, beats = 4, beatType = 4, transpose = 0, tempo = null;
+    let divisions = 1, beats = 4, beatType = 4, transpose = 0, transposeGiven = false, tempo = null;
     let pageNo = 0, sysX = 0, sysY = 0, curX = 0, lastSysDist = 100, sysShift = 0;
     const measures = [];
 
@@ -125,7 +186,7 @@
               beatType = num(t, 'beat-type', beatType);
             }
             const tr = kid(el, 'transpose');
-            if (tr) transpose = num(tr, 'chromatic', 0) + 12 * num(tr, 'octave-change', 0);
+            if (tr) { transpose = num(tr, 'chromatic', 0) + 12 * num(tr, 'octave-change', 0); transposeGiven = true; }
             const mr = kid(kid(el, 'measure-style'), 'multiple-rest');
             if (mr) M.multiRest = parseInt(mr.textContent, 10) || 0;
             break;
@@ -259,7 +320,7 @@
       }
     }
 
-    return { title, composer, partName, measures, nav, transpose, tempo: tempo && tempo > 0 ? tempo : null, layout };
+    return { title, composer, partName, measures, nav, transpose, transposeGiven, tempo: tempo && tempo > 0 ? tempo : null, layout };
   }
 
   /* Sitúa cada indicación de salto en su compás. Los saltos (D.C., D.S., al Coda, Fine) se ejecutan
@@ -424,5 +485,5 @@
     return x1;
   }
 
-  g.Motor = { parseScore, buildTimeline, locate, barX, beatUnit, detectPitch, midiName };
+  g.Motor = { parseScore, buildTimeline, locate, barX, beatUnit, detectPitch, midiName, INSTRUMENTS, instrument, readMxl, decodeXml };
 })(window);

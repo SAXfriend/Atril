@@ -1,5 +1,5 @@
 /* Atril: deja la app disponible sin conexión. Sirve de la caché y la renueva en segundo plano. */
-const CACHE = 'atril-v5';
+const CACHE = 'atril-v6';
 const FILES = ['./', 'index.html', 'engine.js', 'manifest.webmanifest', 'lib/osmd.min.js', 'lib/pdf.min.js', 'lib/pdf.worker.min.js',
   'demo/veneno.xml', 'demo/veneno.pdf', 'icons/icon-192.png', 'icons/icon-512.png'];
 self.addEventListener('install', e => { e.waitUntil(caches.open(CACHE).then(c => Promise.all(FILES.map(f => c.add(f).catch(() => {})))).then(() => self.skipWaiting())); });
