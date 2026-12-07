@@ -106,6 +106,10 @@ Todo se habla aquí mismo, en GitHub, en la pestaña **[Issues](https://github.c
 
 Antes de abrir uno nuevo, mira si alguien ya ha escrito sobre lo mismo y añade ahí tu comentario.
 
+## Invitar a un café
+
+La app es gratuita. Si te resulta útil y quieres apoyar su desarrollo, puedes invitarme a un café en [Ko-fi](https://ko-fi.com/saxlover). ☕
+
 ## Cómo está hecha
 
 El código está a la vista para quien quiera saber cómo funciona. Es una página web sin paso de compilación.
