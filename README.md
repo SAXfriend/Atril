@@ -4,7 +4,9 @@ Lector de partituras para tablet pensado para estudiar: muestra la partitura, ma
 
 **Abrir la app: https://saxfriend.github.io/Atril/**
 
-> **Estado actual:** la app está pensada y probada solo para **saxofón alto**, en una tablet Android con Chrome. Otros instrumentos no se han probado todavía.
+> **App en desarrollo.** Funciona y se puede usar, pero está sin terminar: irá cambiando, pueden aparecer fallos y algunas funciones están todavía en pruebas.
+>
+> Por ahora está pensada y probada solo para **saxofón alto**, en una tablet Android con Chrome. Otros instrumentos no se han probado todavía.
 
 ## Qué hace
 
