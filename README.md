@@ -10,6 +10,7 @@ Lector de partituras para tablet pensado para estudiar: muestra la partitura, ma
 
 ## Novedades
 
+- **Diciembre de 2026 · Corrección.** Botón nuevo **Corrección**: la app te escucha mientras tocas con el metrónomo y marca bajo cada nota si sonó bien, si sonó otra, si no sonó, si entraste antes o tarde y cómo ibas de afinación en las notas largas. Recién añadida y pendiente de probar con instrumento real.
 - **Diciembre de 2026 · Más instrumentos y MusicXML comprimido.** Selector de instrumento en la biblioteca (saxofón soprano, alto y tenor, clarinete en Si♭, trompeta en Si♭ y flauta) y lectura de archivos `.mxl`.
 - **Diciembre de 2026 · Saltos.** La app sigue D.C., D.S., coda y Fine.
 
@@ -22,6 +23,7 @@ Lector de partituras para tablet pensado para estudiar: muestra la partitura, ma
 - **Melodía**: puede tocar la parte para oír cómo suena, ya transportada a la altura real de tu instrumento.
 - **Varios instrumentos**: eliges el tuyo y la app oye y hace sonar las notas a su altura real.
 - **Modo espera**: escucha el instrumento por el micrófono y la barra solo avanza cuando tocas la nota escrita. Indica qué nota espera, cuál oye y cómo va de afinación.
+- **Corrección**: te escucha mientras tocas a tempo y marca sobre la partitura lo que has tocado de verdad.
 - **Sigue la forma de la obra**: repeticiones, casillas de 1ª y 2ª vez, D.C., D.S., coda y Fine.
 - **Biblioteca**: guarda tus partituras en el dispositivo y funciona sin conexión una vez instalada.
 
@@ -50,6 +52,7 @@ También se puede usar en un ordenador, abriendo la misma dirección en el naveg
 | **Ritmo** | Suena un clic más agudo cada vez que entra una nota, para oír el ritmo escrito. |
 | **Melodía** | Suena la parte, a la altura real del instrumento elegido. |
 | **Espera** | Modo espera: la app escucha el micrófono y no avanza hasta que tocas la nota (ver abajo). |
+| **Corrección** | La app te escucha mientras tocas a tempo y marca cada nota sobre la partitura (ver abajo). |
 | **Entrada** | Antes de empezar suena un compás entero de clics para coger el tempo. |
 | **Barra** | Muestra la barra de tiempos sobre la partitura. |
 
@@ -91,6 +94,32 @@ Detalles útiles:
 - En este modo no suenan el metrónomo ni la melodía, y **Entrada** no tiene efecto.
 - El sonido del micrófono se analiza en el propio dispositivo y no se envía a ningún sitio.
 
+### Corrección
+
+Sirve para ver, después de tocar un pasaje con el metrónomo, qué has tocado de verdad.
+
+1. Enciende **Corrección** y pulsa el botón redondo. Suena el compás de entrada y la barra avanza al tempo marcado, como siempre.
+2. Toca. Debajo de cada nota va apareciendo una marca.
+3. Al parar (o al llegar al final) sale un resumen: cuántas notas bien, cuántas distintas, cuántas sin sonar y cuántas entradas antes o tarde.
+
+| Marca | Significado |
+|---|---|
+| Punto verde | Sonó la nota escrita. |
+| Punto rojo con un nombre de nota | Sonó otra nota: el nombre es la que se oyó, leída como en tu partitura. «8ª alta» u «8ª baja» si fue la misma nota en otra octava. |
+| Aro gris | No sonó nada durante esa nota. |
+| «antes» / «tarde» | La nota era la buena, pero entró antes o después de su sitio. |
+| ↑+25 / ↓−25 | Afinación de una nota larga: alta o baja, en centésimas de semitono. Solo se indica a partir de 20. |
+
+Detalles útiles:
+
+- Las marcas son las de la última pasada: cada vez que empiezas, se borran las anteriores. Al apagar **Corrección** se ocultan.
+- **Corrección** y **Espera** no se pueden usar a la vez; al encender una se apaga la otra.
+- Con **Corrección** encendida no suena la **Melodía**, para que el micrófono no la confunda con tu instrumento. El clic del metrónomo sí suena y la app lo descarta.
+- **Las entradas se miden respecto a tu media de la pasada.** La tablet tarda un poco en hacer sonar el clic y en recoger el sonido, y ese retardo es distinto en cada equipo. La app lo calcula sola a partir de la pasada (necesita al menos ocho notas) y lo recuerda. Por eso señala las notas que se adelantan o se retrasan respecto a las demás, pero no detecta que vayas todo el rato un poco por delante o por detrás del clic.
+- En dos notas iguales seguidas, la entrada de la segunda solo se mide si hay un corte de sonido entre ellas.
+- Notas muy rápidas a tempos altos pueden quedar sin valorar o valorarse mal: la app necesita oír cada nota unas centésimas de segundo.
+- Las marcas se ven en la vista Partitura y, si el PDF coincide con el MusicXML, también sobre el PDF.
+
 ### Pasar página
 
 - En la vista PDF, toca el lado derecho de la pantalla para avanzar y el izquierdo para retroceder. **Página** ajusta la hoja entera a la pantalla; **Ancho** la ajusta al ancho y se desplaza en vertical.
@@ -114,6 +143,7 @@ Detalles útiles:
 - Si el MusicXML tiene varias partes, se usa la primera.
 - Los cambios de tempo dentro de la obra no se siguen: el tempo es el que marques tú. Si el archivo no trae tempo, arranca a 100 negras por minuto.
 - El modo espera no sigue al músico a tempo: si fallas una nota, la barra se queda en ella hasta que la das.
+- La corrección valora nota y entrada, no la duración exacta de cada nota ni las articulaciones o los matices.
 - El modo espera está en pruebas con instrumento real; puede necesitar ajustes según el micrófono y el ruido de la sala.
 - La biblioteca se guarda en el navegador de cada dispositivo. No se sincroniza entre dispositivos y se pierde si se borran los datos del navegador, así que conserva tus archivos originales.
 
@@ -141,7 +171,7 @@ El código está a la vista para quien quiera saber cómo funciona. Es una pági
 
 | Archivo | Contenido |
 |---|---|
-| `index.html` | Interfaz, biblioteca, vistas, reproducción y modo espera. |
+| `index.html` | Interfaz, biblioteca, vistas, reproducción, modo espera y corrección. |
 | `engine.js` | Lectura del MusicXML, orden de repeticiones y saltos, línea de tiempo y detección de altura. |
 | `sw.js`, `manifest.webmanifest`, `icons/` | Instalación y uso sin conexión. |
 | `lib/` | Bibliotecas de terceros, con sus licencias. |

@@ -107,6 +107,13 @@ select.sq{font-weight:600;font-size:14px;max-width:200px}
 .fld{display:flex;flex-direction:column;gap:6px;font-weight:600;font-size:14px}
 .fld select.sq{max-width:none;width:100%}
 .spacer{flex:1 1 0}
+/* Corrección: marcas bajo cada nota (siempre sobre papel blanco) */
+.mk{position:absolute;transform:translateX(-50%);display:flex;flex-direction:column;align-items:center;gap:2px;font-weight:700;line-height:1;white-space:nowrap;color:#b86e00}
+.mk i{width:.7em;height:.7em;border-radius:50%;display:block;box-shadow:0 0 0 1.5px #fff}
+.mk span{background:rgba(255,255,255,.88);border-radius:3px;padding:0 2px}
+.mk.ok i{background:#1e8e3e}
+.mk.bad i{background:#c62828}.mk.bad .n{color:#c62828}
+.mk.miss i{background:#fff;border:2px solid #7a8690}
 body.atril #top,body.atril .chips,body.atril #tap,body.atril #rng{display:none}
 
 /* Biblioteca */
@@ -185,6 +192,7 @@ body.atril #top,body.atril .chips,body.atril #tap,body.atril #rng{display:none}
         <button class="chip" id="oRitmo" aria-pressed="false">Ritmo</button>
         <button class="chip" id="oMelodia" aria-pressed="false">Melodía</button>
         <button class="chip" id="oEspera" aria-pressed="false">Espera</button>
+        <button class="chip" id="oCorr" aria-pressed="false">Corrección</button>
         <button class="chip" id="oEntrada" aria-pressed="true">Entrada</button>
         <button class="chip" id="oBarra" aria-pressed="true">Barra</button>
       </div>
@@ -219,7 +227,7 @@ const stage = $('stage'), scoreView = $('scoreView'), pdfView = $('pdfView'), ov
 const S = {
   entry: null, score: null, tl: null, view: 'score', q: 0, bpm: 100, playing: false,
   zoom: 1, pdf: null, pdfMode: 'page', geomScore: null, geomPdf: null, scoreDirty: false, pdfDirty: false,
-  opts: { negra: true, ritmo: false, melodia: false, entrada: true, barra: true, espera: false }, meter: 4
+  opts: { negra: true, ritmo: false, melodia: false, entrada: true, barra: true, espera: false, corr: false }, meter: 4
 };
 const store = {
   get(k, d){ try { const v = localStorage.getItem('atril.' + k); return v === null ? d : JSON.parse(v); } catch(e){ return d; } },
@@ -333,7 +341,7 @@ function closeEntry(){
 async function openEntry(e){
   stop(); store.set('last', e.id);
   if (e.demo) await loadDemoData();
-  S.entry = e; S.score = null; S.tl = null; S.pdf = null; S.geomScore = S.geomPdf = null; S.q = 0;
+  S.entry = e; S.score = null; S.tl = null; S.pdf = null; S.geomScore = S.geomPdf = null; S.q = 0; H.res = {}; clearMarks();
   $('empty').hidden = true;
   $('ttl').textContent = e.title || 'Sin título';
   if (e.xml) {
@@ -358,7 +366,7 @@ async function openEntry(e){
   }
   go.hidden = !S.score || go.options.length < 2;
   $('meter').hidden = !!S.score;
-  for (const id of ['oRitmo', 'oMelodia', 'oBarra', 'oEntrada', 'oEspera']) $(id).hidden = !S.score;
+  for (const id of ['oRitmo', 'oMelodia', 'oBarra', 'oEntrada', 'oEspera', 'oCorr']) $(id).hidden = !S.score;
   let v = store.get('view', 'score');
   if (v === 'score' && !S.score) v = 'pdf';
   if (v === 'pdf' && !S.pdf) v = 'score';
@@ -395,7 +403,7 @@ async function renderScore(){
     computeScoreGeom();
   } catch(err) { S.geomScore = null; toast('No se ha podido dibujar la partitura: ' + (err.message || err)); }
   $('zVal').textContent = Math.round(S.zoom * 100) + ' %';
-  draw(true);
+  draw(true); drawMarks();
 }
 function computeScoreGeom(){
   const ml = osmd.GraphicSheet.MeasureList, U = 10 * osmd.zoom, G = [], n = S.score.measures.length;
@@ -452,7 +460,7 @@ async function renderPdf(){
     });
   }
   S.geomPdf = G;
-  updatePageNo(); draw(true);
+  updatePageNo(); draw(true); drawMarks();
 }
 function curPage(){
   if (!pageEls.length) return 0;
@@ -484,7 +492,7 @@ async function setView(v){
   if (v === 'score') await renderScore(); else await renderPdf();
   $('mPage').setAttribute('aria-pressed', S.pdfMode === 'page'); $('mWidth').setAttribute('aria-pressed', S.pdfMode === 'width');
   if (v === 'pdf' && S.score && !S.geomPdf && S.opts.barra) toast('Este PDF no coincide con la maquetación del MusicXML: la barra de tiempos solo se ve en la vista Partitura.');
-  draw(true);
+  draw(true); drawMarks();
 }
 
 /* ---------- Barra de tiempos ---------- */
@@ -587,7 +595,7 @@ function schedule(){
   const tl = S.tl;
   while (iB < tl.beats.length && tOf(tl.beats[iB].q) < horizon) { if (S.opts.negra) click(tOf(tl.beats[iB].q), tl.beats[iB].accent); iB++; }
   while (iO < tl.onsets.length && tOf(tl.onsets[iO].q) < horizon) { if (S.opts.ritmo) tic(tOf(tl.onsets[iO].q)); iO++; }
-  while (iN < tl.notes.length && tOf(tl.notes[iN].q) < horizon) { const n = tl.notes[iN]; if (S.opts.melodia) tone(tOf(n.q), n.dur * 60 / S.bpm, n.midi + S.instr.tr); iN++; }
+  while (iN < tl.notes.length && tOf(tl.notes[iN].q) < horizon) { const n = tl.notes[iN]; if (S.opts.melodia && !H.on) tone(tOf(n.q), n.dur * 60 / S.bpm, n.midi + S.instr.tr); iN++; }
   if (qNow() >= tl.total) stop(true);
 }
 function frame(){
@@ -611,6 +619,7 @@ async function play(){
     if (!ctx) { ctx = new (window.AudioContext || window.webkitAudioContext)(); master = ctx.createGain(); master.gain.value = 0.9; master.connect(ctx.destination); }
     if (ctx.state === 'suspended') await ctx.resume();
   } catch(e) { toast('El navegador no deja reproducir sonido.'); return; }
+  if (S.opts.corr && S.tl && !(await hearOpen())) return;
   countIn = []; startQ = S.q;
   let lead = 0;
   if (S.tl) {
@@ -623,13 +632,14 @@ async function play(){
     }
   } else { freeJ = 0; startQ = 0; }
   anchorQ = startQ - lead; anchorT = ctx.currentTime + 0.1;
+  if (H.mic) hearBegin(iN);
   S.playing = true; $('icoPlay').setAttribute('d', 'M6 5h12v14H6z'); $('btnPlay').setAttribute('aria-label', 'Parar');
   schedule(); timer = setInterval(schedule, 25); raf = requestAnimationFrame(frame);
   try { if (navigator.wakeLock) wake = await navigator.wakeLock.request('screen'); } catch(e){}
 }
 function stop(ended){
   if (!S.playing) return;
-  S.playing = false; clearInterval(timer); cancelAnimationFrame(raf); endWait();
+  S.playing = false; clearInterval(timer); cancelAnimationFrame(raf); endWait(); hearEnd();
   $('icoPlay').setAttribute('d', 'M7 4.5v15l13-7.5z'); $('btnPlay').setAttribute('aria-label', 'Iniciar');
   if (master) { const m = master; m.gain.setTargetAtTime(0, ctx.currentTime, 0.01); master = ctx.createGain(); master.gain.value = 0.9; master.connect(ctx.destination); setTimeout(() => m.disconnect(), 400); }
   try { if (wake) { wake.release(); wake = null; } } catch(e){}
@@ -640,20 +650,31 @@ function stop(ended){
 /* ---------- Modo espera: escucha el instrumento y avanza cuando suena la nota escrita ---------- */
 const W = { on: false, stream: null, src: null, an: null, buf: null, idx: 0, hold: 0, needGap: false, minRms: 1, refRms: 0, timer: 0, log: [] };
 function earShow(html){ const e = $('ear'); e.hidden = false; $('dots').hidden = true; e.innerHTML = html; }
-async function startWait(){
-  if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) { toast('Aquí no hay acceso al micrófono. El modo espera funciona con la app instalada en la tablet.'); return; }
+// Abre el micrófono y lo conecta al analizador. Devuelve null (y avisa) si no se puede.
+async function micOpen(){
+  if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) { toast('Aquí no hay acceso al micrófono. Funciona con la app instalada en la tablet.'); return null; }
+  let stream;
   try {
-    W.stream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: false, noiseSuppression: false, autoGainControl: false } });
+    stream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: false, noiseSuppression: false, autoGainControl: false } });
   } catch(e) {
     toast(e && e.name === 'NotAllowedError' ? 'El micrófono está bloqueado. Si usas la app instalada, da permiso de micrófono en los ajustes del sitio.' : 'No se ha podido abrir el micrófono.');
-    return;
+    return null;
   }
   try {
     if (!ctx) { ctx = new (window.AudioContext || window.webkitAudioContext)(); master = ctx.createGain(); master.gain.value = 0.9; master.connect(ctx.destination); }
     if (ctx.state === 'suspended') await ctx.resume();
-  } catch(e) { endWait(); toast('El navegador no deja usar el audio.'); return; }
-  W.src = ctx.createMediaStreamSource(W.stream); W.an = ctx.createAnalyser(); W.an.fftSize = S.instr.win; W.src.connect(W.an);
-  W.buf = new Float32Array(W.an.fftSize);
+  } catch(e) { stream.getTracks().forEach(t => t.stop()); toast('El navegador no deja usar el audio.'); return null; }
+  const src = ctx.createMediaStreamSource(stream), an = ctx.createAnalyser(); an.fftSize = S.instr.win; src.connect(an);
+  return { stream, src, an, buf: new Float32Array(an.fftSize) };
+}
+function micClose(m){
+  if (!m) return;
+  try { m.src.disconnect(); } catch(e){}
+  m.stream.getTracks().forEach(t => t.stop());
+}
+async function startWait(){
+  const mic = await micOpen(); if (!mic) return;
+  W.stream = mic.stream; W.src = mic.src; W.an = mic.an; W.buf = mic.buf;
   const notes = S.tl.notes;
   if (S.q >= S.tl.total - 1e-6) S.q = 0;
   let i = 0; while (i < notes.length && notes[i].q < S.q - 1e-6) i++;
@@ -698,6 +719,131 @@ function waitTick(){
   }
   earShow('Toca <b>' + notes[W.idx].name + '</b>' + (heard ? ' · oigo ' + heard : ''));
 }
+
+/* ---------- Corrección: escucha mientras tocas a tempo y marca cada nota sobre la partitura ---------- */
+const H = { on: false, mic: null, timer: 0, frames: [], res: {}, els: {}, first: 0, iN: 0, iB: 0, off: 0 };
+const median = a => { const s = a.slice().sort((x, y) => x - y), n = s.length; return n ? (n % 2 ? s[(n - 1) / 2] : (s[n / 2 - 1] + s[n / 2]) / 2) : 0; };
+const lowerQ = (F, q) => { let lo = 0, hi = F.length; while (lo < hi) { const m = (lo + hi) >> 1; if (F[m].q < q) lo = m + 1; else hi = m; } return lo; };
+async function hearOpen(){
+  H.mic = await micOpen(); if (!H.mic) return false;
+  // Retardo entre el clic que suena y lo que llega del micrófono: se parte de lo que declara el equipo
+  // y se afina solo con cada pasada (ver hearEnd)
+  let lat = store.get('lat', null);
+  if (typeof lat !== 'number') {
+    let inp = 0.02; try { inp = H.mic.stream.getAudioTracks()[0].getSettings().latency || 0.02; } catch(e){}
+    lat = (ctx.outputLatency || 0.03) + inp + S.instr.win / (2 * ctx.sampleRate);
+  }
+  H.off = Math.max(0, Math.min(0.5, lat));
+  return true;
+}
+function hearBegin(first){
+  H.frames = []; H.res = {}; clearMarks(); H.first = H.iN = first; H.iB = 0; H.on = true;
+  H.timer = setInterval(hearTick, 20);
+}
+function hearTick(){
+  if (!H.on) return;
+  const mic = H.mic, k = S.bpm / 60, oq = H.off * k, q = qNow(), notes = S.tl.notes, beats = S.tl.beats;
+  mic.an.getFloatTimeDomainData(mic.buf);
+  const p = Motor.detectPitch(mic.buf, ctx.sampleRate, S.instr.fmin, S.instr.fmax);
+  const m = p.f > 0 ? 69 + 12 * Math.log2(p.f / 440) : 0;
+  // El clic del metrónomo que recoge el micrófono (Do6 y Sol6) no cuenta como nota tocada
+  let x = false;
+  if (m && S.opts.negra) {
+    const s = Math.round(m);
+    if (s === 84 || s === 91) {
+      const bq = q - oq;
+      while (H.iB + 1 < beats.length && beats[H.iB + 1].q <= bq + 0.05 * k) H.iB++;
+      const d = (bq - beats[H.iB].q) / k;
+      x = d > -0.05 && d < 0.2;
+    }
+  }
+  H.frames.push({ q, m, x });
+  while (H.iN < notes.length && notes[H.iN].q + notes[H.iN].dur + oq + 0.06 * k < q) { H.res[H.iN] = evalNote(H.iN, H.off); addMark(H.iN); H.iN++; }
+}
+// Compara lo oído durante una nota con lo escrito. off = retardo del micrófono, en segundos.
+function evalNote(i, off){
+  const notes = S.tl.notes, n = notes[i], tr = S.instr.tr, k = S.bpm / 60, F = H.frames;
+  const a = n.q + off * k, b = n.q + n.dur + off * k, snd = n.midi + tr;
+  const use = f => !(f.x && Math.round(f.m) !== snd);
+  const hitF = f => f.m && use(f) && Math.round(f.m) === snd;
+  const guard = Math.min(0.25 * n.dur, 0.06 * k);   // deja fuera el ataque y el final de la nota
+  let lo = lowerQ(F, a + guard), hi = lowerQ(F, b - guard / 2);
+  if (hi - lo < 2) { lo = lowerQ(F, a); hi = lowerQ(F, b); }
+  let tot = 0, voiced = 0, hit = 0; const cnt = {}, cents = [];
+  for (let j = lo; j < hi; j++) {
+    const f = F[j]; if (!use(f)) continue;
+    tot++; if (!f.m) continue;
+    voiced++; const w = Math.round(f.m);
+    cnt[w] = (cnt[w] || 0) + 1;
+    if (w === snd) { hit++; cents.push((f.m - snd) * 100); }
+  }
+  if (!tot) return null;
+  if (voiced < Math.max(1, 0.3 * tot)) return { s: 'miss' };
+  if (hit < 0.4 * voiced) {
+    let best = snd, bc = 0; for (const w in cnt) if (cnt[w] > bc) { bc = cnt[w]; best = +w; }
+    return { s: 'bad', heard: best - tr };
+  }
+  const r = { s: 'ok', dev: null, t: null, c: null };
+  // Entrada: primer instante en que suena la nota
+  const prev = i > 0 ? notes[i - 1] : null;
+  const glued = prev && Math.abs(prev.q + prev.dur - n.q) < 1e-4;
+  const back = Math.min(0.2 * k, prev ? (n.q - prev.q) / 2 : 0.2 * k);
+  let j = lowerQ(F, a - back);
+  if (glued && prev.midi === n.midi) { while (j < hi && hitF(F[j])) j++; if (j >= hi) j = -1; }   // nota repetida: hace falta un corte
+  if (j >= 0) for (; j < hi; j++) if (hitF(F[j]) && (j + 1 >= hi || hitF(F[j + 1]))) { r.dev = (F[j].q - a) / k; break; }
+  if (r.dev !== null) { const tol = Math.max(0.08, 0.15 * 60 / S.bpm); r.t = r.dev < -tol ? 'early' : r.dev > tol ? 'late' : null; }
+  // Afinación, solo en notas largas
+  if (n.dur / k >= 0.5 && cents.length >= 5) { const c = Math.round(median(cents)); if (Math.abs(c) >= 20) r.c = c; }
+  return r;
+}
+function hearEnd(){
+  if (!H.mic) return;
+  clearInterval(H.timer);
+  const was = H.on; H.on = false;
+  micClose(H.mic); H.mic = null;
+  if (!was || !S.tl) return;
+  const notes = S.tl.notes, k = S.bpm / 60, qEnd = qNow();
+  let last = H.first - 1;
+  for (let i = H.first; i < notes.length && notes[i].q + 0.6 * notes[i].dur + H.off * k < qEnd; i++) last = i;
+  // El retardo del micrófono se ajusta con la mediana de las entradas de esta pasada
+  const devs = [];
+  for (let i = H.first; i <= last; i++) { const r = evalNote(i, H.off); if (r && r.dev !== null) devs.push(r.dev); }
+  if (devs.length >= 8) { H.off = Math.max(0, Math.min(0.5, H.off + median(devs))); store.set('lat', Math.round(H.off * 1000) / 1000); }
+  H.res = {};
+  const c = { ok: 0, bad: 0, miss: 0, early: 0, late: 0, n: 0 };
+  for (let i = H.first; i <= last; i++) { const r = H.res[i] = evalNote(i, H.off); if (!r) continue; c.n++; c[r.s]++; if (r.t) c[r.t]++; }
+  drawMarks();
+  if (c.n) {
+    const parts = [c.ok + ' de ' + c.n + ' notas bien'];
+    if (c.bad) parts.push(c.bad + (c.bad === 1 ? ' distinta' : ' distintas'));
+    if (c.miss) parts.push(c.miss + ' sin sonar');
+    if (c.early) parts.push(c.early + ' antes de tiempo');
+    if (c.late) parts.push(c.late + ' tarde');
+    toast('Corrección: ' + parts.join(' · ') + '.');
+  }
+}
+function clearMarks(){ for (const k in H.els) H.els[k].remove(); H.els = {}; }
+function addMark(i){
+  const r = H.res[i]; if (!r || !S.opts.corr || !S.tl) return;
+  const n = S.tl.notes[i], key = n.mi + ':' + n.lq, G = S.view === 'score' ? S.geomScore : S.geomPdf, g = G && G[n.mi];
+  if (H.els[key]) { H.els[key].remove(); delete H.els[key]; }
+  if (!g || !g.w) return;
+  const host = S.view === 'score' ? ovScore : (pageEls[g.page] && pageEls[g.page].ov);
+  if (!host) return;
+  const el = document.createElement('div'); el.className = 'mk ' + r.s;
+  // En la vista Partitura la posición es el borde izquierdo de la cabeza de la nota: se centra bajo ella
+  el.style.left = (Motor.barX(g, S.score.measures[n.mi].lenQ, n.lq) + (S.view === 'score' ? g.h * 0.14 : 0)).toFixed(1) + 'px';
+  el.style.top = (g.y + g.h * 1.5).toFixed(1) + 'px';
+  el.style.fontSize = Math.max(10, g.h * 0.34).toFixed(1) + 'px';
+  el.append(document.createElement('i'));
+  const lab = (t, cls) => { const sp = document.createElement('span'); sp.textContent = t; if (cls) sp.className = cls; el.append(sp); };
+  if (r.s === 'bad') { const d = r.heard - n.midi; lab(d % 12 === 0 ? (d > 0 ? '8ª alta' : '8ª baja') : Motor.midiName(r.heard), 'n'); }
+  if (r.t) lab(r.t === 'early' ? 'antes' : 'tarde');
+  if (r.c) lab((r.c > 0 ? '↑+' : '↓−') + Math.abs(r.c));
+  host.append(el); H.els[key] = el;
+}
+function drawMarks(){ clearMarks(); if (!S.opts.corr) return; for (const i in H.res) addMark(+i); }
+
 function setBpm(v, silent){
   v = Math.max(40, Math.min(220, Math.round(v)));
   if (S.playing && ctx) { const q = qNow(); anchorQ = q; anchorT = ctx.currentTime; }
@@ -712,10 +858,16 @@ $('tDown').onclick = () => setBpm(S.bpm - 2); $('tUp').onclick = () => setBpm(S.
 $('rng').oninput = e => setBpm(+e.target.value);
 let taps = [];
 $('tap').onclick = () => { const n = performance.now(); taps = taps.filter(t => n - t < 2500); taps.push(n); if (taps.length >= 3) setBpm(60000 * (taps.length - 1) / (taps[taps.length - 1] - taps[0])); };
-const OPT = { oNegra: 'negra', oRitmo: 'ritmo', oMelodia: 'melodia', oEntrada: 'entrada', oBarra: 'barra', oEspera: 'espera' };
+const OPT = { oNegra: 'negra', oRitmo: 'ritmo', oMelodia: 'melodia', oEntrada: 'entrada', oBarra: 'barra', oEspera: 'espera', oCorr: 'corr' };
 for (const id in OPT) {
   $(id).setAttribute('aria-pressed', S.opts[OPT[id]]);
-  $(id).onclick = () => { const k = OPT[id]; if (k === 'espera' && S.playing) stop(); S.opts[k] = !S.opts[k]; $(id).setAttribute('aria-pressed', S.opts[k]); store.set('opts', S.opts); draw(true); };
+  $(id).onclick = () => {
+    const k = OPT[id]; if ((k === 'espera' || k === 'corr') && S.playing) stop();
+    S.opts[k] = !S.opts[k];
+    // Espera y Corrección usan el micrófono de dos maneras distintas: solo una a la vez
+    if (S.opts[k] && (k === 'espera' || k === 'corr')) { const o = k === 'espera' ? 'corr' : 'espera'; S.opts[o] = false; $(o === 'corr' ? 'oCorr' : 'oEspera').setAttribute('aria-pressed', false); }
+    $(id).setAttribute('aria-pressed', S.opts[k]); store.set('opts', S.opts); draw(true); drawMarks();
+  };
 }
 for (const it of Motor.INSTRUMENTS) { const o = document.createElement('option'); o.value = it.id; o.textContent = it.name; $('instr').append(o); }
 setInstr(S.instr.id);
@@ -769,7 +921,7 @@ if ('serviceWorker' in navigator && window.top === window && /^https?:$/.test(lo
   const last = store.get('last', '');
   const e = list.find(x => x.id === last) || list[0];
   if (e) await openEntry(e); else closeEntry();
-  window.__atril = { S, W, play, stop, seekMeasure, setView, setBpm };
+  window.__atril = { S, W, H, play, stop, seekMeasure, setView, setBpm };
 })();
 })();
 </script>

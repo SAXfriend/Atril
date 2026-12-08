@@ -452,7 +452,7 @@
         }
         let cur;
         if (tied) { prev.dur += ev.dq; cur = prev; }
-        else { cur = { q, dur: ev.dq, midi: ev.midi, name: ev.name }; notes.push(cur); onsets.push({ q }); }
+        else { cur = { q, dur: ev.dq, midi: ev.midi, name: ev.name, mi: s.mi, lq: ev.q }; notes.push(cur); onsets.push({ q }); }
         for (const sn of ev.slurStop) delete open[sn];
         for (const sn of ev.slurStart) open[sn] = cur;
         prev = cur;
