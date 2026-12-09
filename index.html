@@ -679,7 +679,7 @@ async function startWait(){
   if (S.q >= S.tl.total - 1e-6) S.q = 0;
   let i = 0; while (i < notes.length && notes[i].q < S.q - 1e-6) i++;
   if (i >= notes.length) { endWait(); toast('No quedan notas desde este compás.'); return; }
-  W.idx = i; W.hold = 0; W.needGap = false; W.on = true; W.log = [];
+  W.idx = i; W.hold = 0; W.needGap = false; W.on = true; W.log = []; H.res = {}; clearMarks();
   S.playing = true; $('icoPlay').setAttribute('d', 'M6 5h12v14H6z'); $('btnPlay').setAttribute('aria-label', 'Parar');
   S.q = notes[i].q; lastK = -1; draw(true);
   W.timer = setInterval(waitTick, 20);
@@ -805,13 +805,18 @@ function hearEnd(){
   const notes = S.tl.notes, k = S.bpm / 60, qEnd = qNow();
   let last = H.first - 1;
   for (let i = H.first; i < notes.length && notes[i].q + 0.6 * notes[i].dur + H.off * k < qEnd; i++) last = i;
-  // El retardo del micrófono se ajusta con la mediana de las entradas de esta pasada
-  const devs = [];
-  for (let i = H.first; i <= last; i++) { const r = evalNote(i, H.off); if (r && r.dev !== null) devs.push(r.dev); }
-  if (devs.length >= 8) { H.off = Math.max(0, Math.min(0.5, H.off + median(devs))); store.set('lat', Math.round(H.off * 1000) / 1000); }
-  H.res = {};
+  // El retardo del micrófono se ajusta con la mediana de las entradas de esta pasada y se repasa todo con él.
+  // Si el repaso fallara, se conserva lo que ya se había marcado mientras sonaba.
+  const live = H.res; let fin = {};
+  try {
+    const devs = [];
+    for (let i = H.first; i <= last; i++) { const r = evalNote(i, H.off); if (r && r.dev !== null) devs.push(r.dev); }
+    if (devs.length >= 8) { H.off = Math.max(0, Math.min(0.5, H.off + median(devs))); store.set('lat', Math.round(H.off * 1000) / 1000); }
+    for (let i = H.first; i <= last; i++) { const r = evalNote(i, H.off) || live[i]; if (r) fin[i] = r; }
+  } catch(e) { fin = live; }
+  H.res = fin;
   const c = { ok: 0, bad: 0, miss: 0, early: 0, late: 0, n: 0 };
-  for (let i = H.first; i <= last; i++) { const r = H.res[i] = evalNote(i, H.off); if (!r) continue; c.n++; c[r.s]++; if (r.t) c[r.t]++; }
+  for (const i in fin) { const r = fin[i]; c.n++; c[r.s]++; if (r.t) c[r.t]++; }
   drawMarks();
   if (c.n) {
     const parts = [c.ok + ' de ' + c.n + ' notas bien'];
@@ -824,7 +829,7 @@ function hearEnd(){
 }
 function clearMarks(){ for (const k in H.els) H.els[k].remove(); H.els = {}; }
 function addMark(i){
-  const r = H.res[i]; if (!r || !S.opts.corr || !S.tl) return;
+  const r = H.res[i]; if (!r || !S.tl) return;
   const n = S.tl.notes[i], key = n.mi + ':' + n.lq, G = S.view === 'score' ? S.geomScore : S.geomPdf, g = G && G[n.mi];
   if (H.els[key]) { H.els[key].remove(); delete H.els[key]; }
   if (!g || !g.w) return;
@@ -842,7 +847,8 @@ function addMark(i){
   if (r.c) lab((r.c > 0 ? '↑+' : '↓−') + Math.abs(r.c));
   host.append(el); H.els[key] = el;
 }
-function drawMarks(){ clearMarks(); if (!S.opts.corr) return; for (const i in H.res) addMark(+i); }
+// Las marcas de la última pasada se quedan en pantalla hasta la siguiente pasada o hasta abrir otra partitura
+function drawMarks(){ clearMarks(); for (const i in H.res) addMark(+i); }
 
 function setBpm(v, silent){
   v = Math.max(40, Math.min(220, Math.round(v)));

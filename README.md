@@ -112,7 +112,7 @@ Sirve para ver, después de tocar un pasaje con el metrónomo, qué has tocado d
 
 Detalles útiles:
 
-- Las marcas son las de la última pasada: cada vez que empiezas, se borran las anteriores. Al apagar **Corrección** se ocultan.
+- Las marcas se quedan en pantalla al parar, para repasarlas con calma, aunque apagues **Corrección**. Se borran al empezar otra pasada de Corrección o de Espera, o al abrir otra partitura.
 - **Corrección** y **Espera** no se pueden usar a la vez; al encender una se apaga la otra.
 - Con **Corrección** encendida no suena la **Melodía**, para que el micrófono no la confunda con tu instrumento. El clic del metrónomo sí suena y la app lo descarta.
 - **Las entradas se miden respecto a tu media de la pasada.** La tablet tarda un poco en hacer sonar el clic y en recoger el sonido, y ese retardo es distinto en cada equipo. La app lo calcula sola a partir de la pasada (necesita al menos ocho notas) y lo recuerda. Por eso señala las notas que se adelantan o se retrasan respecto a las demás, pero no detecta que vayas todo el rato un poco por delante o por detrás del clic.
