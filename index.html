@@ -207,6 +207,8 @@ body.atril #top,body.atril .chips,body.atril #tap,body.atril #rng{display:none}
   <div class="body">
     <label class="fld" for="instr">Instrumento<select class="sq" id="instr"></select></label>
     <p class="note" id="instrNote"></p>
+    <label class="fld" for="nivel">Nivel de corrección<select class="sq" id="nivel"></select></label>
+    <p class="note" id="nivelNote"></p>
     <button class="primary" id="btnAdd">Añadir partituras</button>
     <input type="file" id="file" accept=".musicxml,.xml,.mxl,.pdf,application/pdf,text/xml,application/xml,application/vnd.recordare.musicxml,application/vnd.recordare.musicxml+xml,application/zip,application/octet-stream" multiple hidden>
     <p class="note">Admite MusicXML (.musicxml, .xml y el comprimido .mxl) y PDF. Si eliges a la vez el MusicXML y su PDF, quedan unidos en una sola partitura. <span id="storeNote">Se guardan en este dispositivo.</span></p>
@@ -236,6 +238,16 @@ const store = {
 Object.assign(S.opts, store.get('opts', {}));
 S.zoom = store.get('zoom', 1); S.pdfMode = store.get('pdfMode', 'page');
 S.instr = Motor.instrument(store.get('instr', 'saxo-alto'));
+/* Niveles de la Corrección: margen de entrada (fracción del pulso, con un mínimo en segundos) y
+   desvío de afinación, en centésimas, a partir del cual se avisa. El 5 es el más exigente. */
+const NIVELES = [
+  { name: '1 · Iniciación', frac: 0.25, min: 0.15, cents: 40 },
+  { name: '2 · Básico', frac: 0.22, min: 0.13, cents: 35 },
+  { name: '3 · Medio', frac: 0.20, min: 0.11, cents: 30 },
+  { name: '4 · Avanzado', frac: 0.17, min: 0.095, cents: 25 },
+  { name: '5 · Exigente', frac: 0.15, min: 0.08, cents: 20 }
+];
+S.nivel = Math.max(1, Math.min(5, store.get('nivel', 3) | 0)) || 3;
 
 let toastT = 0;
 function toast(msg){ const t = $('toast'); t.textContent = msg; t.hidden = false; clearTimeout(toastT); toastT = setTimeout(() => t.hidden = true, 6000); }
@@ -783,7 +795,7 @@ function evalNote(i, off){
     let best = snd, bc = 0; for (const w in cnt) if (cnt[w] > bc) { bc = cnt[w]; best = +w; }
     return { s: 'bad', heard: best - tr };
   }
-  const r = { s: 'ok', dev: null, t: null, c: null };
+  const r = { s: 'ok', dev: null, t: null, c: null, cm: null, beat: 60 / S.bpm, gap: 0 };
   // Entrada: primer instante en que suena la nota
   const prev = i > 0 ? notes[i - 1] : null;
   const glued = prev && Math.abs(prev.q + prev.dur - n.q) < 1e-4;
@@ -791,10 +803,33 @@ function evalNote(i, off){
   let j = lowerQ(F, a - back);
   if (glued && prev.midi === n.midi) { while (j < hi && hitF(F[j])) j++; if (j >= hi) j = -1; }   // nota repetida: hace falta un corte
   if (j >= 0) for (; j < hi; j++) if (hitF(F[j]) && (j + 1 >= hi || hitF(F[j + 1]))) { r.dev = (F[j].q - a) / k; break; }
-  if (r.dev !== null) { const tol = Math.max(0.08, 0.15 * 60 / S.bpm); r.t = r.dev < -tol ? 'early' : r.dev > tol ? 'late' : null; }
+  // Distancia, en segundos, a la nota vecina más cercana: el margen de entrada no pasa de la mitad
+  const nx = notes[i + 1];
+  r.gap = Math.min(prev ? (n.q - prev.q) / k : 9, nx ? (nx.q - n.q) / k : 9);
   // Afinación, solo en notas largas
-  if (n.dur / k >= 0.5 && cents.length >= 5) { const c = Math.round(median(cents)); if (Math.abs(c) >= 20) r.c = c; }
+  if (n.dur / k >= 0.5 && cents.length >= 5) r.cm = Math.round(median(cents));
+  return grade(r);
+}
+// Aplica el nivel elegido a lo medido en una nota: decide si la entrada y la afinación se señalan
+function grade(r){
+  if (!r || r.s !== 'ok') return r;
+  const L = NIVELES[S.nivel - 1];
+  r.t = null; r.c = null;
+  if (r.dev !== null) {
+    const tol = Math.min(Math.max(L.min, L.frac * r.beat), Math.max(0.08, r.gap / 2));
+    r.t = r.dev < -tol ? 'early' : r.dev > tol ? 'late' : null;
+  }
+  if (r.cm !== null && Math.abs(r.cm) >= L.cents) r.c = r.cm;
   return r;
+}
+function setNivel(v){
+  S.nivel = Math.max(1, Math.min(5, v | 0)) || 3; store.set('nivel', S.nivel);
+  const L = NIVELES[S.nivel - 1];
+  $('nivel').value = S.nivel;
+  $('nivelNote').textContent = 'Entrada: se admite hasta un ' + Math.round(L.frac * 100) + ' % del pulso de adelanto o retraso (mínimo ' + Math.round(L.min * 1000) + ' ms). Afinación: avisa desde ' + L.cents + ' centésimas.';
+  // Las marcas de la última pasada se recalculan con el nivel nuevo, sin volver a tocar
+  for (const i in H.res) grade(H.res[i]);
+  drawMarks();
 }
 function hearEnd(){
   if (!H.mic) return;
@@ -877,6 +912,9 @@ for (const id in OPT) {
 }
 for (const it of Motor.INSTRUMENTS) { const o = document.createElement('option'); o.value = it.id; o.textContent = it.name; $('instr').append(o); }
 setInstr(S.instr.id);
+NIVELES.forEach((L, i) => { const o = document.createElement('option'); o.value = i + 1; o.textContent = L.name; $('nivel').append(o); });
+setNivel(S.nivel);
+$('nivel').onchange = e => setNivel(+e.target.value);
 $('instr').onchange = e => { setInstr(e.target.value); $('toast').hidden = true; checkInstr(); };
 $('meter').onchange = e => { S.meter = +e.target.value; buildDots(); };
 $('goto').onchange = e => { if (e.target.value !== '') seekMeasure(+e.target.value); e.target.value = ''; };

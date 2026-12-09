@@ -10,6 +10,7 @@ Lector de partituras para tablet pensado para estudiar: muestra la partitura, ma
 
 ## Novedades
 
+- **Diciembre de 2026 · Niveles de corrección.** La Corrección tiene cinco niveles, de Iniciación a Exigente, que fijan cuánto adelanto o retraso se admite en las entradas y desde qué desvío se avisa de la afinación. Las marcas se conservan en pantalla al parar.
 - **Diciembre de 2026 · Corrección.** Botón nuevo **Corrección**: la app te escucha mientras tocas con el metrónomo y marca bajo cada nota si sonó bien, si sonó otra, si no sonó, si entraste antes o tarde y cómo ibas de afinación en las notas largas. Recién añadida y pendiente de probar con instrumento real.
 - **Diciembre de 2026 · Más instrumentos y MusicXML comprimido.** Selector de instrumento en la biblioteca (saxofón soprano, alto y tenor, clarinete en Si♭, trompeta en Si♭ y flauta) y lectura de archivos `.mxl`.
 - **Diciembre de 2026 · Saltos.** La app sigue D.C., D.S., coda y Fine.
@@ -107,8 +108,26 @@ Sirve para ver, después de tocar un pasaje con el metrónomo, qué has tocado d
 | Punto verde | Sonó la nota escrita. |
 | Punto rojo con un nombre de nota | Sonó otra nota: el nombre es la que se oyó, leída como en tu partitura. «8ª alta» u «8ª baja» si fue la misma nota en otra octava. |
 | Aro gris | No sonó nada durante esa nota. |
-| «antes» / «tarde» | La nota era la buena, pero entró antes o después de su sitio. |
-| ↑+25 / ↓−25 | Afinación de una nota larga: alta o baja, en centésimas de semitono. Solo se indica a partir de 20. |
+| «antes» / «tarde» | La nota era la buena, pero entró antes o después de su sitio, más de lo que admite el nivel elegido. |
+| ↑+25 / ↓−25 | Afinación de una nota larga: alta o baja, en centésimas de semitono. Se indica a partir de lo que fija el nivel elegido. |
+
+#### Nivel de corrección
+
+En la biblioteca, debajo del instrumento, el desplegable **Nivel de corrección** fija lo exigente que es la app. Se recuerda de una vez para otra.
+
+| Nivel | Entrada: adelanto o retraso admitido | Mínimo | Afinación: avisa desde |
+|---|---|---|---|
+| 1 · Iniciación | 25 % del pulso (una semicorchea) | 150 ms | 40 centésimas |
+| 2 · Básico | 22 % del pulso | 130 ms | 35 centésimas |
+| 3 · Medio (el de partida) | 20 % del pulso | 110 ms | 30 centésimas |
+| 4 · Avanzado | 17 % del pulso | 95 ms | 25 centésimas |
+| 5 · Exigente | 15 % del pulso | 80 ms | 20 centésimas |
+
+- El margen de entrada es la mayor de las dos cifras: el porcentaje del pulso o el mínimo. A negra = 60, el nivel 3 admite 200 ms; a negra = 120, 110 ms.
+- En notas rápidas el margen nunca pasa de la mitad de la distancia a la nota vecina (con un suelo de 80 ms), para que un pasaje de semicorcheas no se dé todo por bueno.
+- El nivel no cambia qué nota se da por buena: nota distinta y nota sin sonar se marcan igual en todos.
+- Al cambiar de nivel, las marcas de la última pasada se recalculan sin volver a tocar.
+- El nivel 5 es lo más exigente que la app puede juzgar con fiabilidad: mide cada 20 ms y el ataque no arranca igual en todas las notas, así que por debajo de unos 50–60 ms no distingue un fallo de un error de medida.
 
 Detalles útiles:
 
