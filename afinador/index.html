@@ -1,0 +1,239 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#14181c">
+<title>Afinador</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icono-192.png">
+<style>
+:root { --fondo: #14181c; --texto: #eef1f3; --suave: #9aa5ae; --linea: #3a434b; --afinado: #1D9E75; --alto: #E0663A; --bajo: #3D8FE0; --panel: #1e2429; }
+* { box-sizing: border-box; }
+html, body { margin: 0; height: 100%; background: var(--fondo); color: var(--texto); font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; -webkit-tap-highlight-color: transparent; user-select: none; }
+body { display: flex; flex-direction: column; overflow: hidden; }
+#tinte { position: fixed; inset: 0; background: var(--afinado); opacity: 0; transition: opacity .15s, background-color .15s; pointer-events: none; }
+header { position: relative; display: flex; align-items: center; gap: 8px; padding: max(10px, env(safe-area-inset-top)) 12px 6px; }
+.modos { display: flex; background: var(--panel); border-radius: 12px; padding: 3px; }
+.modos button { border: 0; background: transparent; color: var(--suave); font: inherit; font-size: 16px; padding: 9px 16px; border-radius: 9px; }
+.modos button.on { background: #2c353c; color: var(--texto); font-weight: 600; }
+.hueco { flex: 1; }
+.icono { width: 44px; height: 44px; border: 0; border-radius: 12px; background: var(--panel); color: var(--texto); display: grid; place-items: center; }
+main { position: relative; flex: 1; display: grid; place-items: center; min-height: 0; }
+svg.vista { width: 100%; height: 100%; max-height: 100%; }
+svg.vista[hidden] { display: none; }
+.nota { font-weight: 650; fill: var(--texto); font-variant-numeric: tabular-nums; }
+.oct { fill: var(--suave); font-weight: 500; }
+.cents { fill: var(--texto); font-variant-numeric: tabular-nums; }
+.ayuda { fill: var(--suave); }
+footer { position: relative; display: flex; align-items: center; gap: 12px; padding: 8px 14px max(14px, env(safe-area-inset-bottom)); }
+#estado { flex: 1; color: var(--suave); font-size: 14px; line-height: 1.3; }
+#btnEmpezar { border: 0; border-radius: 999px; padding: 14px 26px; font: inherit; font-size: 17px; font-weight: 600; background: var(--afinado); color: #fff; }
+#btnEmpezar.parar { background: #5b2a22; }
+dialog { background: var(--panel); color: var(--texto); border: 1px solid var(--linea); border-radius: 16px; width: min(92vw, 420px); padding: 18px; }
+dialog::backdrop { background: rgba(0,0,0,.55); }
+dialog h2 { margin: 0 0 12px; font-size: 19px; font-weight: 600; }
+.campo { display: flex; flex-direction: column; gap: 5px; margin: 0 0 14px; font-size: 14px; color: var(--suave); }
+.campo select, .campo input { font: inherit; font-size: 16px; color: var(--texto); background: var(--fondo); border: 1px solid var(--linea); border-radius: 10px; padding: 10px; }
+.fila { display: flex; gap: 10px; align-items: center; }
+.fila input { width: 100px; }
+dialog .cerrar { width: 100%; border: 0; border-radius: 12px; padding: 12px; font: inherit; font-size: 16px; font-weight: 600; background: #2c353c; color: var(--texto); }
+</style>
+</head>
+<body>
+<div id="tinte"></div>
+<header>
+  <div class="modos" role="tablist">
+    <button id="mTocar" class="on" role="tab">Tocar</button>
+    <button id="mAfinar" role="tab">Afinar</button>
+  </div>
+  <div class="hueco"></div>
+  <button id="btnAjustes" class="icono" aria-label="Ajustes"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button>
+</header>
+
+<main>
+  <!-- Tocar: anillo que crece si vas alto y encoge si vas bajo, de un vistazo -->
+  <svg id="vTocar" class="vista" viewBox="0 0 400 480" aria-label="Afinación de la nota que suena">
+    <circle id="anillo" cx="200" cy="220" r="125" fill="#5c666e" opacity="0.35"/>
+    <circle cx="200" cy="220" r="125" fill="none" stroke="#eef1f3" stroke-width="3" stroke-dasharray="9 7" opacity="0.85"/>
+    <text id="tNota" class="nota" x="200" y="248" text-anchor="middle" font-size="92">–</text>
+    <text id="tOct" class="oct" x="200" y="290" text-anchor="middle" font-size="22"></text>
+    <text id="tCents" class="cents" x="200" y="410" text-anchor="middle" font-size="30"></text>
+    <text id="tEco" class="ayuda" x="200" y="442" text-anchor="middle" font-size="17"></text>
+  </svg>
+
+  <!-- Afinar: dial de precisión -->
+  <svg id="vAfinar" class="vista" viewBox="0 0 400 480" hidden aria-label="Dial de afinación">
+    <g id="marcas"></g>
+    <path id="zonaOk" fill="var(--afinado)" opacity="0.28"/>
+    <line id="aguja" x1="200" y1="250" x2="200" y2="80" stroke="#eef1f3" stroke-width="4" stroke-linecap="round"/>
+    <circle cx="200" cy="250" r="9" fill="#eef1f3"/>
+    <text id="dNota" class="nota" x="200" y="365" text-anchor="middle" font-size="78">–</text>
+    <text id="dOct" class="oct" x="200" y="398" text-anchor="middle" font-size="20"></text>
+    <text id="dCents" class="cents" x="200" y="300" text-anchor="middle" font-size="28"></text>
+    <text id="dHz" class="ayuda" x="200" y="440" text-anchor="middle" font-size="17"></text>
+  </svg>
+</main>
+
+<footer>
+  <div id="estado">Pulsa Empezar y toca. La primera vez el móvil pedirá permiso de micrófono.</div>
+  <button id="btnEmpezar">Empezar</button>
+</footer>
+
+<dialog id="ajustes">
+  <h2>Ajustes</h2>
+  <label class="campo">Instrumento<select id="selInstr"></select></label>
+  <label class="campo">Nombre de las notas
+    <select id="selNombres"><option value="escrita">Nota escrita del instrumento</option><option value="concierto">Nota de concierto (la que suena)</option></select></label>
+  <label class="campo">La de referencia
+    <span class="fila"><input id="inLa" type="number" min="415" max="466" step="1" inputmode="numeric"> Hz</span></label>
+  <label class="campo">Margen de afinado
+    <select id="selMargen"><option value="5">± 5 centésimas</option><option value="10">± 10 centésimas</option><option value="15">± 15 centésimas</option><option value="20">± 20 centésimas</option></select></label>
+  <button class="cerrar" id="btnCerrar">Hecho</button>
+</dialog>
+
+<script src="../engine.js"></script>
+<script src="nucleo.js"></script>
+<script>
+'use strict';
+const $ = id => document.getElementById(id);
+const COLOR = { ok: '#1D9E75', alto: '#E0663A', bajo: '#3D8FE0', neutro: '#5c666e' };
+
+/* ---------- Ajustes, guardados en el dispositivo ---------- */
+const AJ = Object.assign({ instr: 'saxo-alto', nombres: 'escrita', la: 440, margen: 10, modo: 'tocar' },
+  (() => { try { return JSON.parse(localStorage.getItem('afinador-ajustes')) || {}; } catch (e) { return {}; } })());
+const guardaAjustes = () => { try { localStorage.setItem('afinador-ajustes', JSON.stringify(AJ)); } catch (e) {} };
+let instr = Motor.instrument(AJ.instr);
+
+for (const i of Motor.INSTRUMENTS) { const o = document.createElement('option'); o.value = i.id; o.textContent = i.name; $('selInstr').appendChild(o); }
+function pintaAjustes() {
+  $('selInstr').value = AJ.instr; $('selNombres').value = AJ.nombres; $('inLa').value = AJ.la; $('selMargen').value = String(AJ.margen);
+}
+$('btnAjustes').onclick = () => { pintaAjustes(); $('ajustes').showModal(); };
+$('btnCerrar').onclick = () => $('ajustes').close();
+$('ajustes').addEventListener('close', () => {
+  const la = parseInt($('inLa').value, 10);
+  AJ.instr = $('selInstr').value; AJ.nombres = $('selNombres').value; AJ.margen = parseInt($('selMargen').value, 10);
+  if (la >= 415 && la <= 466) AJ.la = la;
+  guardaAjustes();
+  const antes = instr; instr = Motor.instrument(AJ.instr);
+  if (seg) seg.aRef = AJ.la;
+  if (mic && antes.win !== instr.win) { para(); empieza(); }
+  dibujaDial(); pieInfo();
+});
+
+/* ---------- Modos ---------- */
+function ponModo(m) {
+  AJ.modo = m; guardaAjustes();
+  $('mTocar').classList.toggle('on', m === 'tocar'); $('mAfinar').classList.toggle('on', m === 'afinar');
+  $('vTocar').toggleAttribute('hidden', m !== 'tocar'); $('vAfinar').toggleAttribute('hidden', m !== 'afinar');
+}
+$('mTocar').onclick = () => ponModo('tocar');
+$('mAfinar').onclick = () => ponModo('afinar');
+
+/* ---------- Nombres de nota ---------- */
+function nombre(midiSuena) {
+  const m = AJ.nombres === 'escrita' ? midiSuena - instr.tr : midiSuena;
+  return { n: Motor.midiName(m), oct: Math.floor(Math.round(m) / 12) - 1 };
+}
+const colorDe = (c, ataque) => ataque ? COLOR.neutro : Math.abs(c) <= AJ.margen ? COLOR.ok : c > 0 ? COLOR.alto : COLOR.bajo;
+const fmtC = c => (Math.round(c) > 0 ? '+' : '') + Math.round(c) + ' ¢';
+
+/* ---------- Dial ---------- */
+const CX = 200, CY = 250, R = 165;
+const punto = (c, r) => { const a = (c / 50) * (Math.PI * 0.42); return [CX + r * Math.sin(a), CY - r * Math.cos(a)]; };
+function dibujaDial() {
+  let h = '';
+  for (let c = -50; c <= 50; c += 5) {
+    const largo = c % 10 === 0, [x1, y1] = punto(c, R), [x2, y2] = punto(c, R - (largo ? 22 : 12));
+    h += `<line x1="${x1.toFixed(1)}" y1="${y1.toFixed(1)}" x2="${x2.toFixed(1)}" y2="${y2.toFixed(1)}" stroke="${c === 0 ? '#eef1f3' : '#7d8890'}" stroke-width="${largo ? 3 : 2}"/>`;
+    if (largo) { const [tx, ty] = punto(c, R + 18); h += `<text x="${tx.toFixed(1)}" y="${(ty + 5).toFixed(1)}" text-anchor="middle" font-size="15" class="ayuda">${c > 0 ? '+' + c : c}</text>`; }
+  }
+  h += `<text x="40" y="275" font-size="16" class="ayuda">bajo</text><text x="360" y="275" text-anchor="end" font-size="16" class="ayuda">alto</text>`;
+  $('marcas').innerHTML = h;
+  const m = AJ.margen, [ax, ay] = punto(-m, R - 26), [bx, by] = punto(m, R - 26), [cx2, cy2] = punto(m, R), [dx, dy] = punto(-m, R);
+  $('zonaOk').setAttribute('d', `M${ax} ${ay} A${R - 26} ${R - 26} 0 0 1 ${bx} ${by} L${cx2} ${cy2} A${R} ${R} 0 0 0 ${dx} ${dy}Z`);
+}
+
+/* ---------- Pintar ---------- */
+let ultHz = 0;
+function pinta(e) {
+  const tinte = $('tinte');
+  if (e.modo === 'nada') {
+    $('anillo').setAttribute('r', 125); $('anillo').setAttribute('fill', COLOR.neutro);
+    $('tNota').textContent = '–'; $('tOct').textContent = ''; $('tCents').textContent = ''; $('tEco').textContent = '';
+    $('dNota').textContent = '–'; $('dOct').textContent = ''; $('dCents').textContent = ''; $('dHz').textContent = '';
+    $('aguja').setAttribute('transform', 'rotate(0 200 250)'); $('aguja').setAttribute('opacity', '0.35');
+    tinte.style.opacity = 0; return;
+  }
+  const c = Math.max(-50, Math.min(50, e.cents)), col = colorDe(c, e.ataque), nm = nombre(e.midi);
+  // Tocar
+  $('anillo').setAttribute('r', (125 + c * 1.5).toFixed(1)); $('anillo').setAttribute('fill', col);
+  $('tNota').textContent = nm.n; $('tOct').textContent = nm.oct;
+  $('tCents').textContent = e.ataque ? '' : fmtC(c);
+  $('tEco').textContent = e.modo === 'eco' ? 'media de la nota' : '';
+  // Afinar
+  $('dNota').textContent = nm.n; $('dOct').textContent = nm.oct; $('dCents').textContent = fmtC(c);
+  $('aguja').setAttribute('transform', `rotate(${(c / 50 * 0.42 * 180).toFixed(1)} 200 250)`); $('aguja').setAttribute('opacity', '1');
+  $('dHz').textContent = ultHz ? ultHz.toFixed(1) + ' Hz' : '';
+  tinte.style.backgroundColor = col; tinte.style.opacity = e.ataque ? 0 : (e.modo === 'eco' ? 0.14 : 0.24);
+}
+
+/* ---------- Micrófono y análisis ---------- */
+let ctx = null, mic = null, seg = null, timer = 0, wake = null, sesion = null;
+async function empieza() {
+  if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) { estado('Aquí no hay acceso al micrófono.'); return; }
+  let stream;
+  try { stream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: false, noiseSuppression: false, autoGainControl: false } }); }
+  catch (e) { estado(e && e.name === 'NotAllowedError' ? 'El micrófono está bloqueado: da permiso en los ajustes del sitio.' : 'No se ha podido abrir el micrófono.'); return; }
+  if (!ctx) ctx = new (window.AudioContext || window.webkitAudioContext)();
+  if (ctx.state === 'suspended') await ctx.resume();
+  const src = ctx.createMediaStreamSource(stream), an = ctx.createAnalyser(); an.fftSize = instr.win; src.connect(an);
+  mic = { stream, src, an, buf: new Float32Array(an.fftSize) };
+  sesion = { inicio: Date.now(), instr: instr.id, la: AJ.la, notas: [] };
+  seg = new Afinador.Seguidor({ aRef: AJ.la, onNota: n => { sesion.notas.push([n.midi, +n.cents.toFixed(1), +n.desv.toFixed(1), Math.round(n.dur), +n.nivel.toFixed(4), Math.round(n.t)]); if (sesion.notas.length % 20 === 0) guardaSesion(); } });
+  const t0 = performance.now();
+  timer = setInterval(() => {
+    mic.an.getFloatTimeDomainData(mic.buf);
+    const p = Motor.detectPitch(mic.buf, ctx.sampleRate, instr.fmin, instr.fmax);
+    if (p.f > 0) ultHz = p.f;
+    pinta(seg.paso(p.f, p.rms, performance.now() - t0));
+  }, 20);
+  $('btnEmpezar').textContent = 'Parar'; $('btnEmpezar').classList.add('parar');
+  pieInfo(); pideWake();
+}
+function para() {
+  clearInterval(timer); timer = 0;
+  if (seg) seg.termina();
+  guardaSesion();
+  if (mic) { try { mic.src.disconnect(); } catch (e) {} mic.stream.getTracks().forEach(t => t.stop()); mic = null; }
+  try { if (wake) { wake.release(); wake = null; } } catch (e) {}
+  pinta({ modo: 'nada' });
+  $('btnEmpezar').textContent = 'Empezar'; $('btnEmpezar').classList.remove('parar');
+  const n = sesion ? sesion.notas.length : 0;
+  estado(n ? `Sesión guardada: ${n} notas.` : 'Pulsa Empezar y toca.');
+}
+$('btnEmpezar').onclick = () => mic ? para() : empieza();
+
+/* Sesiones: cada nota terminada se guarda (nota, media, dispersión, duración, nivel, instante) para el análisis */
+function guardaSesion() {
+  if (!sesion || !sesion.notas.length) return;
+  try {
+    const todas = JSON.parse(localStorage.getItem('afinador-sesiones') || '[]');
+    const i = todas.findIndex(s => s.inicio === sesion.inicio);
+    if (i >= 0) todas[i] = sesion; else todas.push(sesion);
+    localStorage.setItem('afinador-sesiones', JSON.stringify(todas));
+  } catch (e) {}
+}
+
+async function pideWake() { try { if (navigator.wakeLock && mic) wake = await navigator.wakeLock.request('screen'); } catch (e) {} }
+document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') pideWake(); else guardaSesion(); });
+
+function estado(t) { $('estado').textContent = t; }
+function pieInfo() { if (mic) estado(`${instr.name} · La ${AJ.la} Hz · ${AJ.nombres === 'escrita' ? 'nota escrita' : 'nota de concierto'}`); }
+
+dibujaDial(); ponModo(AJ.modo); pinta({ modo: 'nada' });
+if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
+</script>
+</body>
+</html>

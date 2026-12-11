@@ -10,6 +10,7 @@ Lector de partituras para tablet pensado para estudiar: muestra la partitura, ma
 
 ## Novedades
 
+- **Diciembre de 2026 · Afinador para tocar (app aparte).** Afinador ligero para el móvil que se deja al lado mientras tocas: de un vistazo dice si cada nota sale afinada, alta o baja, y tiene un dial para afinar. Está en https://saxfriend.github.io/Atril/afinador/ y se explica en [afinador/README.md](afinador/README.md). Prototipo en pruebas.
 - **Diciembre de 2026 · Niveles de corrección.** La Corrección tiene cinco niveles, de Iniciación a Exigente, que fijan cuánto adelanto o retraso se admite en las entradas y desde qué desvío se avisa de la afinación. Las marcas se conservan en pantalla al parar.
 - **Diciembre de 2026 · Corrección.** Botón nuevo **Corrección**: la app te escucha mientras tocas con el metrónomo y marca bajo cada nota si sonó bien, si sonó otra, si no sonó, si entraste antes o tarde y cómo ibas de afinación en las notas largas. Recién añadida y pendiente de probar con instrumento real.
 - **Diciembre de 2026 · Más instrumentos y MusicXML comprimido.** Selector de instrumento en la biblioteca (saxofón soprano, alto y tenor, clarinete en Si♭, trompeta en Si♭ y flauta) y lectura de archivos `.mxl`.
