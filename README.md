@@ -1,5 +1,7 @@
 # Atril de partituras
 
+[English](README.en.md) · **Español**
+
 Lector de partituras para tablet pensado para estudiar: muestra la partitura, marca los tiempos con una barra que avanza sobre ella, lleva metrónomo y puede escuchar el instrumento para avanzar cuando suena la nota escrita.
 
 **Abrir la app: https://saxfriend.github.io/Atril/**
@@ -8,8 +10,13 @@ Lector de partituras para tablet pensado para estudiar: muestra la partitura, ma
 >
 > Está probada con **saxofón alto**, en una tablet Android con Chrome. Desde diciembre de 2026 se puede elegir también saxofón soprano y tenor, clarinete en Si♭, trompeta en Si♭ y flauta; estos están recién añadidos y pendientes de probar con el instrumento real. Si tocas uno de ellos, cuenta cómo te va en [Issues](https://github.com/SAXfriend/Atril/issues).
 
+## Idioma
+
+La app está en **español** e **inglés**. Arranca en el idioma del dispositivo (en inglés si el dispositivo está en un idioma distinto de estos dos). Para cambiarlo, abre la biblioteca (botón de las tres rayas, arriba a la izquierda) y elígelo en **Idioma · Language**. La app recuerda la elección.
+
 ## Novedades
 
+- **Diciembre de 2026 · Inglés.** La app y esta documentación están también en inglés ([README.en.md](README.en.md)). El idioma se elige en la biblioteca.
 - **Diciembre de 2026 · Afinador para tocar (app aparte).** Afinador ligero para el móvil que se deja al lado mientras tocas: de un vistazo dice si cada nota sale afinada, alta o baja, y tiene un dial para afinar. Está en https://saxfriend.github.io/Atril/afinador/ y se explica en [afinador/README.md](afinador/README.md). Prototipo en pruebas.
 - **Diciembre de 2026 · Niveles de corrección.** La Corrección tiene cinco niveles, de Iniciación a Exigente, que fijan cuánto adelanto o retraso se admite en las entradas y desde qué desvío se avisa de la afinación. Las marcas se conservan en pantalla al parar.
 - **Diciembre de 2026 · Corrección.** Botón nuevo **Corrección**: la app te escucha mientras tocas con el metrónomo y marca bajo cada nota si sonó bien, si sonó otra, si no sonó, si entraste antes o tarde y cómo ibas de afinación en las notas largas. Recién añadida y pendiente de probar con instrumento real.
@@ -173,7 +180,7 @@ Las partituras que añades se quedan en tu dispositivo. La app no tiene servidor
 
 ## Dudas, fallos y sugerencias
 
-Todo se habla aquí mismo, en GitHub, en la pestaña **[Issues](https://github.com/SAXfriend/Atril/issues)** de este repositorio. Hace falta una cuenta de GitHub, que es gratuita.
+Todo se habla aquí mismo, en GitHub, en la pestaña **[Issues](https://github.com/SAXfriend/Atril/issues)** de este repositorio. Hace falta una cuenta de GitHub, que es gratuita. Se puede escribir en español o en inglés.
 
 1. Entra en [Issues](https://github.com/SAXfriend/Atril/issues) y pulsa **New issue**.
 2. Pon un título corto y cuenta qué pasa o qué propones.
@@ -193,6 +200,7 @@ El código está a la vista para quien quiera saber cómo funciona. Es una pági
 |---|---|
 | `index.html` | Interfaz, biblioteca, vistas, reproducción, modo espera y corrección. |
 | `engine.js` | Lectura del MusicXML, orden de repeticiones y saltos, línea de tiempo y detección de altura. |
+| `i18n.js` | Textos de la interfaz en cada idioma. |
 | `sw.js`, `manifest.webmanifest`, `icons/` | Instalación y uso sin conexión. |
 | `lib/` | Bibliotecas de terceros, con sus licencias. |
 

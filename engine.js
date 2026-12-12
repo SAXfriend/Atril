@@ -14,10 +14,13 @@
   const num = (el, n, d) => { const k = kid(el, n); const v = k ? parseFloat(k.textContent) : NaN; return isNaN(v) ? d : v; };
   const text = (el, n) => { const k = kid(el, n); return k ? k.textContent.trim() : ''; };
 
+  /* Textos en el idioma elegido (i18n.js); si no está cargado, en español */
   const ES = { C: 'Do', D: 'Re', E: 'Mi', F: 'Fa', G: 'Sol', A: 'La', B: 'Si' };
   const ES12 = ['Do', 'Do♯', 'Re', 'Mi♭', 'Mi', 'Fa', 'Fa♯', 'Sol', 'Sol♯', 'La', 'Si♭', 'Si'];
-  const noteName = (step, alter) => (ES[step] || step) + (alter > 0 ? '♯'.repeat(alter) : alter < 0 ? '♭'.repeat(-alter) : '');
-  const midiName = m => ES12[((Math.round(m) % 12) + 12) % 12];
+  const T = (k, d) => (g.I18n ? g.I18n.t(k) : d);
+  const fail = (code, d) => { const e = new Error(T('err.' + code, d)); e.code = code; return e; };
+  const noteName = (step, alter) => (T('notes.steps', ES)[step] || step) + (alter > 0 ? '♯'.repeat(alter) : alter < 0 ? '♭'.repeat(-alter) : '');
+  const midiName = m => T('notes.pc', ES12)[((Math.round(m) % 12) + 12) % 12];
 
   /* Instrumentos. tr = semitonos de la nota escrita a la que suena; fmin y fmax = registro que se
      escucha por el micrófono, en Hz, con margen; win = muestras que se analizan cada vez (más en los graves). */
@@ -38,13 +41,13 @@
     return new TextDecoder(enc).decode(u8);
   }
   async function inflate(bytes) {
-    if (typeof DecompressionStream === 'undefined') throw new Error('Este navegador no puede abrir MusicXML comprimido (.mxl). Actualízalo o exporta la partitura sin comprimir (.musicxml).');
+    if (typeof DecompressionStream === 'undefined') throw fail('mxlUnsupported', 'Este navegador no puede abrir MusicXML comprimido (.mxl). Actualízalo o exporta la partitura sin comprimir (.musicxml).');
     const st = new Blob([bytes]).stream().pipeThrough(new DecompressionStream('deflate-raw'));
     return new Uint8Array(await new Response(st).arrayBuffer());
   }
   async function readMxl(buf) {
     const u8 = new Uint8Array(buf), dv = new DataView(u8.buffer, u8.byteOffset, u8.byteLength);
-    const bad = new Error('El archivo .mxl está dañado o no es un MusicXML comprimido.');
+    const bad = fail('mxlBad', 'El archivo .mxl está dañado o no es un MusicXML comprimido.');
     // Índice del ZIP: está al final del archivo
     let p = u8.length - 22;
     const low = Math.max(0, p - 65535);
@@ -135,13 +138,13 @@
 
   function parseScore(xmlText) {
     const doc = new DOMParser().parseFromString(xmlText, 'application/xml');
-    if (doc.querySelector('parsererror')) throw new Error('El archivo no es un MusicXML válido.');
+    if (doc.querySelector('parsererror')) throw fail('xmlInvalid', 'El archivo no es un MusicXML válido.');
     const root = doc.documentElement;
     if (root.nodeName !== 'score-partwise') {
-      throw new Error('Este archivo no es un MusicXML «partwise», que es el que exportan Dorico, MuseScore, Sibelius y Finale.');
+      throw fail('notPartwise', 'Este archivo no es un MusicXML «partwise», que es el que exportan Dorico, MuseScore, Sibelius y Finale.');
     }
     const part = kid(root, 'part');
-    if (!part) throw new Error('El MusicXML no contiene ninguna parte.');
+    if (!part) throw fail('noPart', 'El MusicXML no contiene ninguna parte.');
 
     const title = text(kid(root, 'work'), 'work-title') || text(root, 'movement-title') || '';
     let composer = '';
@@ -199,7 +202,7 @@
             const p = kid(el, 'pitch');
             let midi = null;
             if (p) midi = 12 * (num(p, 'octave', 4) + 1) + (SEMIS[text(p, 'step')] || 0) + num(p, 'alter', 0);
-            const ev = { on: onset, dur, rest: !p, midi, name: p ? noteName(text(p, 'step'), num(p, 'alter', 0)) : '', chord: isChord, dx: parseFloat(el.getAttribute('default-x')), tieStop: false, slurStart: [], slurStop: [] };
+            const ev = { on: onset, dur, rest: !p, midi, name: p ? noteName(text(p, 'step'), num(p, 'alter', 0)) : '', st: p ? text(p, 'step') : '', al: p ? num(p, 'alter', 0) : 0, chord: isChord, dx: parseFloat(el.getAttribute('default-x')), tieStop: false, slurStart: [], slurStop: [] };
             for (const t of kids(el, 'tie')) if (t.getAttribute('type') === 'stop') ev.tieStop = true;
             for (const nt of kids(el, 'notations')) {
               for (const t of kids(nt, 'tied')) if (t.getAttribute('type') === 'stop') ev.tieStop = true;
@@ -452,7 +455,7 @@
         }
         let cur;
         if (tied) { prev.dur += ev.dq; cur = prev; }
-        else { cur = { q, dur: ev.dq, midi: ev.midi, name: ev.name, mi: s.mi, lq: ev.q }; notes.push(cur); onsets.push({ q }); }
+        else { cur = { q, dur: ev.dq, midi: ev.midi, name: ev.name, st: ev.st, al: ev.al, mi: s.mi, lq: ev.q }; notes.push(cur); onsets.push({ q }); }
         for (const sn of ev.slurStop) delete open[sn];
         for (const sn of ev.slurStart) open[sn] = cur;
         prev = cur;
@@ -485,5 +488,5 @@
     return x1;
   }
 
-  g.Motor = { parseScore, buildTimeline, locate, barX, beatUnit, detectPitch, midiName, INSTRUMENTS, instrument, readMxl, decodeXml };
+  g.Motor = { parseScore, buildTimeline, locate, barX, beatUnit, detectPitch, midiName, noteName, INSTRUMENTS, instrument, readMxl, decodeXml };
 })(window);
