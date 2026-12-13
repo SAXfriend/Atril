@@ -16,6 +16,7 @@ La app está en **español** e **inglés**. Arranca en el idioma del dispositivo
 
 ## Novedades
 
+- **Diciembre de 2026 · Bucle.** Botón nuevo **Bucle**: repite un pasaje entre dos compases y, si quieres, sube el tempo en cada vuelta. Con **Corrección** encendida solo lo sube cuando la vuelta ha salido bien según el nivel elegido.
 - **Diciembre de 2026 · Inglés.** La app y esta documentación están también en inglés ([README.en.md](README.en.md)). El idioma se elige en la biblioteca.
 - **Diciembre de 2026 · Afinador para tocar (app aparte).** Afinador ligero para el móvil que se deja al lado mientras tocas: de un vistazo dice si cada nota sale afinada, alta o baja, y tiene un dial para afinar. Está en https://saxfriend.github.io/Atril/afinador/ y se explica en [afinador/README.md](afinador/README.md). Prototipo en pruebas.
 - **Diciembre de 2026 · Niveles de corrección.** La Corrección tiene cinco niveles, de Iniciación a Exigente, que fijan cuánto adelanto o retraso se admite en las entradas y desde qué desvío se avisa de la afinación. Las marcas se conservan en pantalla al parar.
@@ -33,6 +34,7 @@ La app está en **español** e **inglés**. Arranca en el idioma del dispositivo
 - **Varios instrumentos**: eliges el tuyo y la app oye y hace sonar las notas a su altura real.
 - **Modo espera**: escucha el instrumento por el micrófono y la barra solo avanza cuando tocas la nota escrita. Indica qué nota espera, cuál oye y cómo va de afinación.
 - **Corrección**: te escucha mientras tocas a tempo y marca sobre la partitura lo que has tocado de verdad.
+- **Bucle**: repite un pasaje entre dos compases y sube el tempo poco a poco.
 - **Sigue la forma de la obra**: repeticiones, casillas de 1ª y 2ª vez, D.C., D.S., coda y Fine.
 - **Biblioteca**: guarda tus partituras en el dispositivo y funciona sin conexión una vez instalada.
 
@@ -62,6 +64,7 @@ También se puede usar en un ordenador, abriendo la misma dirección en el naveg
 | **Melodía** | Suena la parte, a la altura real del instrumento elegido. |
 | **Espera** | Modo espera: la app escucha el micrófono y no avanza hasta que tocas la nota (ver abajo). |
 | **Corrección** | La app te escucha mientras tocas a tempo y marca cada nota sobre la partitura (ver abajo). |
+| **Bucle** | Repite un pasaje entre dos compases, con subida de tempo opcional (ver abajo). |
 | **Entrada** | Antes de empezar suena un compás entero de clics para coger el tempo. |
 | **Barra** | Muestra la barra de tiempos sobre la partitura. |
 
@@ -147,6 +150,28 @@ Detalles útiles:
 - Notas muy rápidas a tempos altos pueden quedar sin valorar o valorarse mal: la app necesita oír cada nota unas centésimas de segundo.
 - Las marcas se ven en la vista Partitura y, si el PDF coincide con el MusicXML, también sobre el PDF.
 
+### Bucle
+
+Sirve para machacar un pasaje: lo repite sin parar y, si quieres, va subiendo el tempo.
+
+1. Enciende **Bucle**. Debajo de los botones aparece una fila con tres ajustes, y sobre la partitura dos corchetes azules marcan el pasaje.
+2. Elige el **compás inicial** y el **compás final** (los números son los de la partitura).
+3. Elige cuánto **sube el tempo por vuelta**: de 0 (no sube) a +10 negras por minuto.
+4. Pon el tempo de partida como siempre y pulsa el botón redondo.
+
+Cómo se comporta:
+
+- Cada vuelta empieza donde acaba la anterior, sin perder el pulso. Si **Entrada** está encendida, entre vuelta y vuelta suena un compás de clics para respirar y prepararse; si está apagada, el pasaje se repite seguido.
+- **Sin Corrección**, el tempo sube en cada vuelta.
+- **Con Corrección**, el tempo solo sube si la vuelta ha salido bien con el **nivel de corrección** elegido: como mucho una de cada diez notas con fallo (nota distinta, sin sonar, o entrada antes o tarde). La afinación no cuenta. Si no sale, se repite al mismo tempo.
+- A la derecha de la fila se ve la vuelta en la que vas y cómo salió la anterior: «Vuelta 4 · la anterior, 15 de 16 bien · sube a 88».
+- Las marcas de la Corrección son las de la última vuelta; se van renovando nota a nota según tocas la siguiente.
+- Con **Espera**, el bucle también funciona: al tocar la última nota del pasaje, la barra vuelve a la primera. Ahí no hay tempo que subir.
+- Con el bucle encendido, el botón redondo arranca siempre en el compás inicial del pasaje.
+- El pasaje y el incremento se recuerdan para cada partitura. El tempo al que llegues no se guarda: la próxima vez la partitura abre con su tempo de siempre.
+- El tempo no pasa de 220.
+- Si la obra tiene repeticiones, el pasaje es la primera vez que suena el compás inicial y, desde ahí, la primera vez que suena el final.
+
 ### Pasar página
 
 - En la vista PDF, toca el lado derecho de la pantalla para avanzar y el izquierdo para retroceder. **Página** ajusta la hoja entera a la pantalla; **Ancho** la ajusta al ancho y se desplaza en vertical.
@@ -198,7 +223,7 @@ El código está a la vista para quien quiera saber cómo funciona. Es una pági
 
 | Archivo | Contenido |
 |---|---|
-| `index.html` | Interfaz, biblioteca, vistas, reproducción, modo espera y corrección. |
+| `index.html` | Interfaz, biblioteca, vistas, reproducción, modo espera, corrección y bucle. |
 | `engine.js` | Lectura del MusicXML, orden de repeticiones y saltos, línea de tiempo y detección de altura. |
 | `i18n.js` | Textos de la interfaz en cada idioma. |
 | `sw.js`, `manifest.webmanifest`, `icons/` | Instalación y uso sin conexión. |

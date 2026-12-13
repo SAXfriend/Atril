@@ -16,6 +16,7 @@ The app is available in **English** and **Spanish**. It starts in your device's 
 
 ## What's new
 
+- **December 2026 · Loop.** New **Loop** button: it repeats a passage between two bars and, if you want, raises the tempo on every lap. With **Check** on, it only raises it when the lap went well at the chosen level.
 - **December 2026 · English.** The app and this documentation are available in English. The language is chosen in the library.
 - **December 2026 · Tuner for playing (separate app).** A light tuner for your phone to keep beside you while you play: at a glance it tells you whether each note is in tune, sharp or flat, and it has a dial for tuning up. It is at https://saxfriend.github.io/Atril/afinador/ (for now in Spanish only). Prototype, being tested.
 - **December 2026 · Check levels.** **Check** has five levels, from Beginner to Demanding, which set how early or late an entry may be and from what deviation tuning is flagged. Marks stay on screen after stopping.
@@ -33,6 +34,7 @@ The app is available in **English** and **Spanish**. It starts in your device's 
 - **Several instruments**: choose yours and the app hears and plays the notes at their real (concert) pitch.
 - **Wait mode**: it listens to your instrument through the microphone and the cursor only moves on when you play the written note. It shows which note it expects, which one it hears and how far in tune it is.
 - **Check**: it listens while you play in time and marks on the score what you actually played.
+- **Loop**: repeats a passage between two bars and raises the tempo little by little.
 - **Follows the form of the piece**: repeats, 1st and 2nd endings, D.C., D.S., coda and Fine.
 - **Library**: keeps your scores on the device and works offline once installed.
 
@@ -62,6 +64,7 @@ It can also be used on a computer, by opening the same address in the browser.
 | **Melody** | The part is played, at the real pitch of the chosen instrument. |
 | **Wait** | Wait mode: the app listens to the microphone and does not move on until you play the note (see below). |
 | **Check** | The app listens while you play in time and marks each note on the score (see below). |
+| **Loop** | Repeats a passage between two bars, optionally raising the tempo (see below). |
 | **Count-in** | A full bar of clicks sounds before starting, so you can pick up the tempo. |
 | **Cursor** | Shows the moving cursor on the score. |
 
@@ -147,6 +150,28 @@ Useful details:
 - Very fast notes at high tempos may not be assessed, or may be assessed wrongly: the app needs to hear each note for a few hundredths of a second.
 - The marks are shown in the Score view and, if the PDF matches the MusicXML, also on the PDF.
 
+### Loop
+
+For drilling a passage: it repeats it non-stop and, if you want, keeps raising the tempo.
+
+1. Turn **Loop** on. A row with three settings appears under the buttons, and two blue brackets mark the passage on the score.
+2. Choose the **first bar** and the **last bar** (the numbers are the ones printed in the score).
+3. Choose how much to **raise the tempo per lap**: from 0 (no change) to +10 beats per minute.
+4. Set the starting tempo as usual and press the round button.
+
+How it behaves:
+
+- Each lap starts where the previous one ends, without losing the beat. If **Count-in** is on, a bar of clicks sounds between laps so you can breathe and get ready; if it is off, the passage repeats straight away.
+- **Without Check**, the tempo goes up on every lap.
+- **With Check**, the tempo only goes up if the lap went well at the chosen **check level**: at most one note in ten with a mistake (wrong note, not played, or early or late entry). Tuning does not count. If it did not go well, the lap is repeated at the same tempo.
+- On the right of the row you can see which lap you are on and how the previous one went: “Lap 4 · last one, 15 of 16 right · up to 88”.
+- The Check marks are those of the last lap; they are refreshed note by note as you play the next one.
+- The loop also works with **Wait**: when you play the last note of the passage, the cursor goes back to the first. There is no tempo to raise there.
+- With the loop on, the round button always starts at the first bar of the passage.
+- The passage and the increase are remembered for each score. The tempo you reach is not saved: next time the score opens at its usual tempo.
+- The tempo never goes above 220.
+- If the piece has repeats, the passage is the first time the first bar is played and, from there, the first time the last bar is played.
+
 ### Turning pages
 
 - In the PDF view, tap the right side of the screen to go forward and the left side to go back. **Page** fits the whole page to the screen; **Width** fits it to the width and scrolls vertically.
@@ -198,7 +223,7 @@ The code is visible to anyone who wants to know how it works. It is a web page w
 
 | File | Contents |
 |---|---|
-| `index.html` | Interface, library, views, playback, wait mode and check. |
+| `index.html` | Interface, library, views, playback, wait mode, check and loop. |
 | `engine.js` | MusicXML reading, order of repeats and jumps, timeline and pitch detection. |
 | `i18n.js` | Interface texts in each language. |
 | `sw.js`, `manifest.webmanifest`, `icons/` | Installation and offline use. |

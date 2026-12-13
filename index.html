@@ -114,7 +114,16 @@ select.sq{font-weight:600;font-size:14px;max-width:200px}
 .mk.ok i{background:#1e8e3e}
 .mk.bad i{background:#c62828}.mk.bad .n{color:#c62828}
 .mk.miss i{background:#fff;border:2px solid #7a8690}
-body.atril #top,body.atril .chips,body.atril #tap,body.atril #rng{display:none}
+body.atril #top,body.atril .chips,body.atril #tap,body.atril #rng,body.atril #loopRow{display:none}
+/* Bucle: fila de ajustes y corchetes que marcan el pasaje sobre la partitura */
+.lrow{margin-top:8px;font-size:14px;color:var(--muted)}
+.lrow label{display:inline-flex;align-items:center;gap:6px}
+.lrow select.sq{max-width:120px}
+.lstat{color:var(--ink);font-weight:600;font-variant-numeric:tabular-nums}
+.lp{position:absolute;width:4px;background:#0d6b86;border-radius:2px}
+.lp::before,.lp::after{content:"";position:absolute;width:11px;height:4px;background:#0d6b86;border-radius:2px}
+.lp::before{top:0}.lp::after{bottom:0}
+.lp.a::before,.lp.a::after{left:0}.lp.b::before,.lp.b::after{right:0}
 
 /* Biblioteca */
 #scrim{position:fixed;inset:0;background:rgba(0,0,0,.35);z-index:9}
@@ -193,10 +202,17 @@ body.atril #top,body.atril .chips,body.atril #tap,body.atril #rng{display:none}
         <button class="chip" id="oMelodia" aria-pressed="false" data-i18n="opt.melodia">Melodía</button>
         <button class="chip" id="oEspera" aria-pressed="false" data-i18n="opt.espera">Espera</button>
         <button class="chip" id="oCorr" aria-pressed="false" data-i18n="opt.corr">Corrección</button>
+        <button class="chip" id="oBucle" aria-pressed="false" data-i18n="opt.bucle">Bucle</button>
         <button class="chip" id="oEntrada" aria-pressed="true" data-i18n="opt.entrada">Entrada</button>
         <button class="chip" id="oBarra" aria-pressed="true" data-i18n="opt.barra">Barra</button>
       </div>
       <button class="ib" id="btnAtril" data-i18n-aria="tr.stand" aria-label="Modo atril: ocultar los controles"><svg viewBox="0 0 24 24"><path d="M5 9l7-6 7 6M5 15l7 6 7-6"/></svg></button>
+    </div>
+    <div class="row lrow" id="loopRow" hidden>
+      <label><span data-i18n="loop.from">Del compás</span><select class="sq" id="lpA" data-i18n-aria="loop.fromAria" aria-label="Compás inicial del bucle"></select></label>
+      <label><span data-i18n="loop.to">al</span><select class="sq" id="lpB" data-i18n-aria="loop.toAria" aria-label="Compás final del bucle"></select></label>
+      <label><span data-i18n="loop.inc">Subir el tempo</span><select class="sq" id="lpInc" data-i18n-aria="loop.incAria" aria-label="Incremento de tempo por vuelta"></select><span data-i18n="loop.perLap">por vuelta</span></label>
+      <span class="lstat" id="lpStat"></span>
     </div>
   </footer>
 </div>
@@ -356,7 +372,7 @@ function closeEntry(){
 async function openEntry(e){
   stop(); store.set('last', e.id);
   if (e.demo) await loadDemoData();
-  S.entry = e; S.score = null; S.tl = null; S.pdf = null; S.geomScore = S.geomPdf = null; S.q = 0; H.res = {}; clearMarks();
+  S.entry = e; S.score = null; S.tl = null; S.pdf = null; S.geomScore = S.geomPdf = null; S.q = 0; H.res = {}; clearMarks(); LP.on = false;
   $('empty').hidden = true;
   $('ttl').textContent = e.title || t('lib.untitled');
   if (e.xml) {
@@ -375,7 +391,8 @@ async function openEntry(e){
   $('vScore').disabled = !S.score; $('vPdf').disabled = !S.pdf;
   buildGoto();
   $('meter').hidden = !!S.score;
-  for (const id of ['oRitmo', 'oMelodia', 'oBarra', 'oEntrada', 'oEspera', 'oCorr']) $(id).hidden = !S.score;
+  for (const id of ['oRitmo', 'oMelodia', 'oBarra', 'oEntrada', 'oEspera', 'oCorr', 'oBucle']) $(id).hidden = !S.score;
+  loopLoad();
   let v = store.get('view', 'score');
   if (v === 'score' && !S.score) v = 'pdf';
   if (v === 'pdf' && !S.pdf) v = 'score';
@@ -580,7 +597,7 @@ function seekMeasure(mi){
 }
 
 /* ---------- Sonido y reproducción ---------- */
-let ctx = null, master = null, timer = 0, raf = 0, anchorT = 0, anchorQ = 0, startQ = 0, iB = 0, iO = 0, iN = 0, countIn = [], freeJ = 0, wake = null;
+let ctx = null, master = null, timer = 0, raf = 0, anchorT = 0, anchorQ = 0, startQ = 0, leadQ = 0, iB = 0, iO = 0, iN = 0, countIn = [], freeJ = 0, wake = null;
 const qNow = () => anchorQ + (ctx.currentTime - anchorT) * S.bpm / 60;
 const tOf = q => anchorT + (q - anchorQ) * 60 / S.bpm;
 function click(t, accent){
@@ -609,28 +626,41 @@ function schedule(){
     while (tOf(freeJ) < horizon) { if (S.opts.negra) click(tOf(freeJ), freeJ % S.meter === 0); freeJ++; }
     return;
   }
-  const tl = S.tl;
-  while (iB < tl.beats.length && tOf(tl.beats[iB].q) < horizon) { if (S.opts.negra) click(tOf(tl.beats[iB].q), tl.beats[iB].accent); iB++; }
-  while (iO < tl.onsets.length && tOf(tl.onsets[iO].q) < horizon) { if (S.opts.ritmo) tic(tOf(tl.onsets[iO].q)); iO++; }
-  while (iN < tl.notes.length && tOf(tl.notes[iN].q) < horizon) { const n = tl.notes[iN]; if (S.opts.melodia && !H.on) tone(tOf(n.q), n.dur * 60 / S.bpm, n.midi + S.instr.tr); iN++; }
-  if (qNow() >= tl.total) stop(true);
+  const tl = S.tl, lim = LP.on ? LP.qb - 1e-6 : Infinity;   // con bucle, nada suena más allá de su último compás
+  while (iB < tl.beats.length && tl.beats[iB].q < lim && tOf(tl.beats[iB].q) < horizon) { if (S.opts.negra) click(tOf(tl.beats[iB].q), tl.beats[iB].accent); iB++; }
+  while (iO < tl.onsets.length && tl.onsets[iO].q < lim && tOf(tl.onsets[iO].q) < horizon) { if (S.opts.ritmo) tic(tOf(tl.onsets[iO].q)); iO++; }
+  while (iN < tl.notes.length && tl.notes[iN].q < lim && tOf(tl.notes[iN].q) < horizon) { const n = tl.notes[iN]; if (S.opts.melodia && !H.on) tone(tOf(n.q), Math.min(n.dur, lim - n.q) * 60 / S.bpm, n.midi + S.instr.tr); iN++; }
+  if (LP.on) { if (tOf(LP.qb) < horizon) loopTurn(); }
+  else if (qNow() >= tl.total) stop(true);
+}
+// Prepara el arranque en el instante q: sitúa los índices y, con Entrada, el compás de clics previo.
+// Devuelve cuánto dura esa entrada, en negras.
+function prep(q){
+  const lt = (arr, x) => { let i = 0; while (i < arr.length && arr[i].q < x - 1e-6) i++; return i; };
+  iB = lt(S.tl.beats, q); iO = lt(S.tl.onsets, q); iN = lt(S.tl.notes, q);
+  countIn = [];
+  if (!S.opts.entrada) return 0;
+  const M = S.score.measures[S.tl.seq[Motor.locate(S.tl, q)].mi], u = Motor.beatUnit(M), n = Math.max(1, Math.round(M.beats * 4 / M.beatType / u));
+  for (let j = 0; j < n; j++) countIn.push({ q: q - n * u + j * u, accent: j === 0 });
+  return n * u;
 }
 function frame(){
   if (!S.playing) return;
   const q = qNow();
   if (!S.tl) { const j = Math.floor(q + 1e-6); setDot(((j % S.meter) + S.meter) % S.meter, false); $('hud').textContent = t('hud.metronome'); }
-  else if (q < startQ) {
+  else if (q < startQ && leadQ > 0) {
     const M = S.score.measures[S.tl.seq[Motor.locate(S.tl, startQ)].mi], u = Motor.beatUnit(M);
     const n = $('dots').children.length; setDot(n - Math.ceil((startQ - q) / u - 1e-6), true); $('hud').textContent = t('hud.countIn');
     lastK = -1;
   } else {
-    S.q = Math.min(q, S.tl.total); draw();
+    S.q = Math.min(Math.max(q, startQ), S.tl.total); draw();
     const k = Motor.locate(S.tl, S.q), e = S.tl.seq[k], M = S.score.measures[e.mi];
     setDot(Math.floor((S.q - e.start) / Motor.beatUnit(M) + 1e-6), false);
   }
   raf = requestAnimationFrame(frame);
 }
 async function play(){
+  if (LP.on && S.tl && loopRange()) { S.q = LP.qa; LP.lap = 1; LP.msg = ''; loopStat(); }
   if (S.opts.espera && S.tl) return startWait();
   try {
     if (!ctx) { ctx = new (window.AudioContext || window.webkitAudioContext)(); master = ctx.createGain(); master.gain.value = 0.9; master.connect(ctx.destination); }
@@ -641,14 +671,9 @@ async function play(){
   let lead = 0;
   if (S.tl) {
     if (S.q >= S.tl.total - 1e-6) S.q = startQ = 0;
-    const lt = (arr, q) => { let i = 0; while (i < arr.length && arr[i].q < q - 1e-6) i++; return i; };
-    iB = lt(S.tl.beats, startQ); iO = lt(S.tl.onsets, startQ); iN = lt(S.tl.notes, startQ);
-    if (S.opts.entrada) {
-      const M = S.score.measures[S.tl.seq[Motor.locate(S.tl, startQ)].mi], u = Motor.beatUnit(M), n = Math.max(1, Math.round(M.beats * 4 / M.beatType / u));
-      lead = n * u; for (let j = 0; j < n; j++) countIn.push({ q: startQ - lead + j * u, accent: j === 0 });
-    }
+    lead = prep(startQ);
   } else { freeJ = 0; startQ = 0; }
-  anchorQ = startQ - lead; anchorT = ctx.currentTime + 0.1;
+  leadQ = lead; anchorQ = startQ - lead; anchorT = ctx.currentTime + 0.1;
   if (H.mic) hearBegin(iN);
   S.playing = true; $('icoPlay').setAttribute('d', 'M6 5h12v14H6z'); $('btnPlay').setAttribute('aria-label', t('tr.stop'));
   schedule(); timer = setInterval(schedule, 25); raf = requestAnimationFrame(frame);
@@ -696,7 +721,8 @@ async function startWait(){
   if (S.q >= S.tl.total - 1e-6) S.q = 0;
   let i = 0; while (i < notes.length && notes[i].q < S.q - 1e-6) i++;
   if (i >= notes.length) { endWait(); toast(t('msg.noNotesLeft')); return; }
-  W.idx = i; W.hold = 0; W.needGap = false; W.on = true; W.log = []; H.res = {}; clearMarks();
+  if (LP.on && notes[i].q >= LP.qb - 1e-6) { endWait(); toast(t('msg.noNotesLeft')); return; }
+  W.idx = W.first = i; W.hold = 0; W.needGap = false; W.on = true; W.log = []; H.res = {}; clearMarks();
   S.playing = true; $('icoPlay').setAttribute('d', 'M6 5h12v14H6z'); $('btnPlay').setAttribute('aria-label', t('tr.stop'));
   S.q = notes[i].q; lastK = -1; draw(true);
   W.timer = setInterval(waitTick, 20);
@@ -729,6 +755,8 @@ function waitTick(){
   if (match && !W.needGap) W.hold++; else W.hold = 0;
   if (W.hold >= 3) {
     W.log.push(W.idx); W.idx++; W.hold = 0;
+    // Bucle: tras la última nota del pasaje se vuelve a la primera
+    if (LP.on && (W.idx >= notes.length || notes[W.idx].q >= LP.qb - 1e-6)) { W.idx = W.first; LP.lap++; loopStat(); }
     if (W.idx >= notes.length) { stop(true); return; }
     const nx = notes[W.idx];
     W.needGap = nx.midi === n.midi; W.minRms = p.rms; W.refRms = p.rms;
@@ -739,7 +767,7 @@ function waitTick(){
 }
 
 /* ---------- Corrección: escucha mientras tocas a tempo y marca cada nota sobre la partitura ---------- */
-const H = { on: false, mic: null, timer: 0, frames: [], res: {}, els: {}, first: 0, iN: 0, iB: 0, off: 0 };
+const H = { on: false, mic: null, timer: 0, frames: [], res: {}, els: {}, first: 0, iN: 0, iB: 0, off: 0, prev: null };
 const median = a => { const s = a.slice().sort((x, y) => x - y), n = s.length; return n ? (n % 2 ? s[(n - 1) / 2] : (s[n / 2 - 1] + s[n / 2]) / 2) : 0; };
 const lowerQ = (F, q) => { let lo = 0, hi = F.length; while (lo < hi) { const m = (lo + hi) >> 1; if (F[m].q < q) lo = m + 1; else hi = m; } return lo; };
 async function hearOpen(){
@@ -755,9 +783,11 @@ async function hearOpen(){
   return true;
 }
 function hearBegin(first){
-  H.frames = []; H.res = {}; clearMarks(); H.first = H.iN = first; H.iB = 0; H.on = true;
+  H.res = {}; clearMarks(); H.prev = null; hearPass(first); H.on = true;
   H.timer = setInterval(hearTick, 20);
 }
+// Empieza una pasada: lo oído se guarda aparte de lo de la pasada anterior
+function hearPass(first){ H.frames = []; H.first = H.iN = first; H.iB = 0; }
 function hearTick(){
   if (!H.on) return;
   const mic = H.mic, k = S.bpm / 60, oq = H.off * k, q = qNow(), notes = S.tl.notes, beats = S.tl.beats;
@@ -776,11 +806,20 @@ function hearTick(){
     }
   }
   H.frames.push({ q, m, x });
-  while (H.iN < notes.length && notes[H.iN].q + notes[H.iN].dur + oq + 0.06 * k < q) { H.res[H.iN] = evalNote(H.iN, H.off); addMark(H.iN); H.iN++; }
+  // Bucle: el final de la vuelta anterior sigue llegando por el micrófono un instante después de acabar
+  if (H.prev) {
+    const P = H.prev, now = ctx.currentTime, s = Math.round(m);
+    P.frames.push({ q: P.aQ + (now - P.aT) * P.bpm / 60, m, x: s === 84 || s === 91 });
+    if (now >= P.until) hearPrevDone();
+  }
+  const lim = LP.on ? LP.qb - 1e-6 : Infinity;
+  while (H.iN < notes.length && notes[H.iN].q < lim && notes[H.iN].q + notes[H.iN].dur + oq + 0.06 * k < q) { const r = evalNote(H.iN, H.off); if (r) H.res[H.iN] = r; addMark(H.iN); H.iN++; }
 }
 // Compara lo oído durante una nota con lo escrito. off = retardo del micrófono, en segundos.
-function evalNote(i, off){
-  const notes = S.tl.notes, n = notes[i], tr = S.instr.tr, k = S.bpm / 60, F = H.frames;
+// P = pasada a la que pertenece (por defecto, la que está sonando).
+function evalNote(i, off, P){
+  P = P || { frames: H.frames, bpm: S.bpm, first: H.first };
+  const notes = S.tl.notes, n = notes[i], tr = S.instr.tr, k = P.bpm / 60, F = P.frames;
   const a = n.q + off * k, b = n.q + n.dur + off * k, snd = n.midi + tr;
   const use = f => !(f.x && Math.round(f.m) !== snd);
   const hitF = f => f.m && use(f) && Math.round(f.m) === snd;
@@ -801,13 +840,17 @@ function evalNote(i, off){
     let best = snd, bc = 0; for (const w in cnt) if (cnt[w] > bc) { bc = cnt[w]; best = +w; }
     return { s: 'bad', heard: best - tr };
   }
-  const r = { s: 'ok', dev: null, t: null, c: null, cm: null, beat: 60 / S.bpm, gap: 0 };
+  const r = { s: 'ok', dev: null, t: null, c: null, cm: null, beat: 60 / P.bpm, gap: 0 };
   // Entrada: primer instante en que suena la nota
-  const prev = i > 0 ? notes[i - 1] : null;
+  const prev = i > P.first ? notes[i - 1] : null;   // la primera nota de la pasada no tiene anterior
   const glued = prev && Math.abs(prev.q + prev.dur - n.q) < 1e-4;
   const back = Math.min(0.2 * k, prev ? (n.q - prev.q) / 2 : 0.2 * k);
   let j = lowerQ(F, a - back);
-  if (glued && prev.midi === n.midi) { while (j < hi && hitF(F[j])) j++; if (j >= hi) j = -1; }   // nota repetida: hace falta un corte
+  // Si la nota anterior ya sonaba a esta altura (nota repetida, o se tocó esta en lugar de la anterior),
+  // la entrada solo se puede medir si hay un corte de sonido entre las dos
+  const pm = prev ? lowerQ(F, prev.q + prev.dur / 2 + off * k) : -1;
+  const sounding = pm >= 0 && pm < F.length && hitF(F[pm]);
+  if ((glued && prev.midi === n.midi) || sounding) { while (j < hi && hitF(F[j])) j++; if (j >= hi) j = -1; }
   if (j >= 0) for (; j < hi; j++) if (hitF(F[j]) && (j + 1 >= hi || hitF(F[j + 1]))) { r.dev = (F[j].q - a) / k; break; }
   // Distancia, en segundos, a la nota vecina más cercana: el margen de entrada no pasa de la mitad
   const nx = notes[i + 1];
@@ -843,21 +886,8 @@ function hearEnd(){
   const was = H.on; H.on = false;
   micClose(H.mic); H.mic = null;
   if (!was || !S.tl) return;
-  const notes = S.tl.notes, k = S.bpm / 60, qEnd = qNow();
-  let last = H.first - 1;
-  for (let i = H.first; i < notes.length && notes[i].q + 0.6 * notes[i].dur + H.off * k < qEnd; i++) last = i;
-  // El retardo del micrófono se ajusta con la mediana de las entradas de esta pasada y se repasa todo con él.
-  // Si el repaso fallara, se conserva lo que ya se había marcado mientras sonaba.
-  const live = H.res; let fin = {};
-  try {
-    const devs = [];
-    for (let i = H.first; i <= last; i++) { const r = evalNote(i, H.off); if (r && r.dev !== null) devs.push(r.dev); }
-    if (devs.length >= 8) { H.off = Math.max(0, Math.min(0.5, H.off + median(devs))); store.set('lat', Math.round(H.off * 1000) / 1000); }
-    for (let i = H.first; i <= last; i++) { const r = evalNote(i, H.off) || live[i]; if (r) fin[i] = r; }
-  } catch(e) { fin = live; }
-  H.res = fin;
-  const c = { ok: 0, bad: 0, miss: 0, early: 0, late: 0, n: 0 };
-  for (const i in fin) { const r = fin[i]; c.n++; c[r.s]++; if (r.t) c[r.t]++; }
+  if (H.prev) { const P = H.prev; H.prev = null; passEval(P, P.aQ + (ctx.currentTime - P.aT) * P.bpm / 60); }
+  const c = passEval({ frames: H.frames, bpm: S.bpm, first: H.first }, qNow());
   drawMarks();
   if (c.n) {
     const parts = [t('sum.ok', { ok: c.ok, n: c.n })];
@@ -868,6 +898,107 @@ function hearEnd(){
     toast(t('sum.title', { parts: parts.join(' · ') }));
   }
 }
+// Valora una pasada entera hasta el instante qEnd y deja el resultado en H.res. Devuelve el recuento.
+function passEval(P, qEnd){
+  const notes = S.tl.notes, k = P.bpm / 60, lim = LP.on ? LP.qb - 1e-6 : Infinity;
+  let last = P.first - 1;
+  for (let i = P.first; i < notes.length && notes[i].q < lim && notes[i].q + 0.6 * notes[i].dur + H.off * k < qEnd; i++) last = i;
+  // El retardo del micrófono se ajusta con la mediana de las entradas de esta pasada y se repasa todo con él.
+  // Si el repaso fallara, se conserva lo que ya se había marcado mientras sonaba.
+  const fin = {};
+  try {
+    const devs = [];
+    for (let i = P.first; i <= last; i++) { const r = evalNote(i, H.off, P); if (r && r.dev !== null) devs.push(r.dev); }
+    if (devs.length >= 8) { H.off = Math.max(0, Math.min(0.5, H.off + median(devs))); store.set('lat', Math.round(H.off * 1000) / 1000); }
+    for (let i = P.first; i <= last; i++) { const r = evalNote(i, H.off, P) || H.res[i]; if (r) fin[i] = r; }
+  } catch(e) { for (let i = P.first; i <= last; i++) if (H.res[i]) fin[i] = H.res[i]; }
+  Object.assign(H.res, fin);
+  const c = { ok: 0, bad: 0, miss: 0, early: 0, late: 0, n: 0, good: 0 };
+  for (const i in fin) { const r = fin[i]; c.n++; c[r.s]++; if (r.t) c[r.t]++; if (r.s === 'ok' && !r.t) c.good++; }
+  return c;
+}
+
+/* ---------- Bucle: repite un pasaje y, si se quiere, sube el tempo en cada vuelta ---------- */
+const LP = { on: false, a: 0, b: 0, inc: 0, qa: 0, qb: 0, lap: 0, msg: '', log: [] };
+const LP_INC = [0, 1, 2, 3, 4, 5, 6, 8, 10];
+// Sitúa el pasaje en la obra ya desplegada: primera vez que suena el compás inicial y, desde ahí,
+// primera vez que suena el final
+function loopRange(){
+  if (!S.tl) return false;
+  const seq = S.tl.seq, ka = seq.findIndex(x => x.mi === LP.a);
+  if (ka < 0) return false;
+  let kb = -1; for (let k = ka; k < seq.length; k++) if (seq[k].mi === LP.b) { kb = k; break; }
+  if (kb < 0) kb = ka;
+  LP.qa = seq[ka].start; LP.qb = seq[kb].start + S.score.measures[seq[kb].mi].lenQ;
+  return LP.qb > LP.qa;
+}
+function loopStat(){
+  $('lpStat').textContent = LP.on && LP.lap ? t('loop.lap', { n: LP.lap }) + (LP.msg ? ' · ' + LP.msg : '') : '';
+}
+// Pasaje guardado de la partitura que se abre
+function loopLoad(){
+  const A = $('lpA'), B = $('lpB'); A.textContent = ''; B.textContent = '';
+  const ms = S.score ? S.score.measures : [];
+  for (const M of ms) for (const sel of [A, B]) { const o = document.createElement('option'); o.value = M.i; o.textContent = M.number; sel.append(o); }
+  const sv = S.entry ? store.get('loop.' + S.entry.id, null) : null, n = ms.length;
+  LP.a = sv && sv.a < n ? sv.a | 0 : 0; LP.b = sv && sv.b < n ? Math.max(LP.a, sv.b | 0) : Math.min(n - 1, LP.a + 3);
+  LP.inc = sv && LP_INC.includes(sv.inc) ? sv.inc : 0; LP.lap = 0; LP.msg = '';
+  loopUI();
+}
+function loopUI(){
+  $('oBucle').setAttribute('aria-pressed', LP.on); $('loopRow').hidden = !LP.on || !S.score;
+  $('lpA').value = LP.a; $('lpB').value = LP.b; $('lpInc').value = LP.inc;
+  loopStat(); drawLoop();
+}
+function loopSet(){
+  if (S.playing) stop();
+  LP.lap = 0; LP.msg = '';
+  if (S.entry) store.set('loop.' + S.entry.id, { a: LP.a, b: LP.b, inc: LP.inc });
+  loopUI();
+}
+// Fin de una vuelta: la siguiente empieza donde acaba esta, con su compás de entrada si está encendida
+function loopTurn(){
+  const Tb = tOf(LP.qb);
+  if (H.on) {
+    if (H.prev) hearPrevDone();
+    // La vuelta se valora cuando termina de llegar su sonido; entonces se decide si sube el tempo
+    H.prev = { frames: H.frames, first: H.first, aT: anchorT, aQ: anchorQ, bpm: S.bpm, until: Tb + H.off + 0.12 };
+  } else if (LP.inc) setBpm(S.bpm + LP.inc, true);   // sin Corrección sube en cada vuelta
+  LP.lap++; if (!H.on) LP.msg = '';
+  startQ = LP.qa;
+  const lead = prep(startQ);
+  leadQ = lead; anchorQ = startQ - lead; anchorT = Tb;
+  if (H.on) hearPass(iN);
+  loopStat();
+}
+// Valoración de la vuelta que acaba de terminar: sube el tempo si salió bien con el nivel elegido
+// (como mucho una de cada diez notas con fallo de nota o de entrada)
+function hearPrevDone(){
+  const P = H.prev; if (!P) return; H.prev = null;
+  const c = passEval(P, P.aQ + (ctx.currentTime - P.aT) * P.bpm / 60);
+  drawMarks();
+  const pass = c.n > 0 && c.n - c.good <= Math.round(0.1 * c.n), before = S.bpm;
+  if (LP.inc && pass) setBpm(S.bpm + LP.inc, true);
+  LP.msg = t('loop.res', { ok: c.good, n: c.n }) + (LP.inc ? ' · ' + t(S.bpm > before ? 'loop.up' : 'loop.stay', { bpm: S.bpm }) : '');
+  LP.log.push({ lap: LP.lap - 1, good: c.good, n: c.n, bpm: S.bpm });
+  loopStat();
+}
+// Corchetes que señalan el pasaje sobre la partitura
+function drawLoop(){
+  for (const el of document.querySelectorAll('.lp')) el.remove();
+  if (!LP.on || !S.score) return;
+  const G = S.view === 'score' ? S.geomScore : S.geomPdf; if (!G) return;
+  const put = (mi, cls) => {
+    const g = G[mi]; if (!g || !g.w) return;
+    const host = S.view === 'score' ? ovScore : (pageEls[g.page] && pageEls[g.page].ov); if (!host) return;
+    const hb = g.grp || g, el = document.createElement('div'); el.className = 'lp ' + cls;
+    el.style.left = (cls === 'a' ? hb.x : hb.x + hb.w - 4).toFixed(1) + 'px';
+    el.style.top = (g.y - g.h * 0.45).toFixed(1) + 'px'; el.style.height = (g.h * 1.9).toFixed(1) + 'px';
+    host.append(el);
+  };
+  put(LP.a, 'a'); put(LP.b, 'b');
+}
+
 function clearMarks(){ for (const k in H.els) H.els[k].remove(); H.els = {}; }
 function addMark(i){
   const r = H.res[i]; if (!r || !S.tl) return;
@@ -889,7 +1020,7 @@ function addMark(i){
   host.append(el); H.els[key] = el;
 }
 // Las marcas de la última pasada se quedan en pantalla hasta la siguiente pasada o hasta abrir otra partitura
-function drawMarks(){ clearMarks(); for (const i in H.res) addMark(+i); }
+function drawMarks(){ clearMarks(); for (const i in H.res) addMark(+i); drawLoop(); }
 
 function setBpm(v, silent){
   v = Math.max(40, Math.min(220, Math.round(v)));
@@ -916,6 +1047,19 @@ for (const id in OPT) {
     $(id).setAttribute('aria-pressed', S.opts[k]); store.set('opts', S.opts); draw(true); drawMarks();
   };
 }
+for (const v of LP_INC) { const o = document.createElement('option'); o.value = v; o.textContent = v ? '+' + v : '0'; $('lpInc').append(o); }
+$('oBucle').onclick = () => {
+  if (S.playing) stop();
+  LP.on = !LP.on; LP.lap = 0; LP.msg = '';
+  // Sin pasaje guardado, se propone el compás en el que está la barra y los tres siguientes
+  if (LP.on && S.tl && S.entry && !store.get('loop.' + S.entry.id, null)) {
+    LP.a = S.tl.seq[Motor.locate(S.tl, Math.min(S.q, S.tl.total - 1e-6))].mi; LP.b = Math.min(S.score.measures.length - 1, LP.a + 3);
+  }
+  loopUI(); setTimeout(onResize, 50);
+};
+$('lpA').onchange = e => { LP.a = +e.target.value; if (LP.b < LP.a) LP.b = LP.a; loopSet(); };
+$('lpB').onchange = e => { LP.b = +e.target.value; if (LP.b < LP.a) LP.a = LP.b; loopSet(); };
+$('lpInc').onchange = e => { LP.inc = +e.target.value; loopSet(); };
 for (const it of Motor.INSTRUMENTS) { const o = document.createElement('option'); o.value = it.id; $('instr').append(o); }
 NIVELES.forEach((L, i) => { const o = document.createElement('option'); o.value = i + 1; $('nivel').append(o); });
 for (const L of I18n.LANGS) { const o = document.createElement('option'); o.value = L.id; o.textContent = L.name; $('lang').append(o); }
@@ -935,6 +1079,7 @@ function applyLang(){
   if (!S.entry) { $('ttl').textContent = t('app.title'); if (!$('empty').hidden) $('emptyMsg').textContent = t('lib.empty'); }
   else if (!S.entry.title) $('ttl').textContent = t('lib.untitled');
   if (!$('drawer').hidden) renderList();
+  loopStat();
   lastK = -1; draw(true);
 }
 applyLang();
@@ -990,7 +1135,7 @@ if ('serviceWorker' in navigator && window.top === window && /^https?:$/.test(lo
   const last = store.get('last', '');
   const e = list.find(x => x.id === last) || list[0];
   if (e) await openEntry(e); else closeEntry();
-  window.__atril = { S, W, H, play, stop, seekMeasure, setView, setBpm };
+  window.__atril = { S, W, H, LP, play, stop, seekMeasure, setView, setBpm };
 })();
 })();
 </script>
