@@ -8,28 +8,30 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icono-192.png">
 <style>
-:root { --fondo: #14181c; --texto: #eef1f3; --suave: #9aa5ae; --linea: #3a434b; --afinado: #1D9E75; --alto: #E0663A; --bajo: #3D8FE0; --panel: #1e2429; }
+:root { --fondo: #14181c; --texto: #ffffff; --suave: #a9b3bb; --linea: #3a434b; --panel: #1e2429; --ok: #00A84F; }
 * { box-sizing: border-box; }
 html, body { margin: 0; height: 100%; background: var(--fondo); color: var(--texto); font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; -webkit-tap-highlight-color: transparent; user-select: none; }
 body { display: flex; flex-direction: column; overflow: hidden; }
-#tinte { position: fixed; inset: 0; background: var(--afinado); opacity: 0; transition: opacity .15s, background-color .15s; pointer-events: none; }
-header { position: relative; display: flex; align-items: center; gap: 8px; padding: max(10px, env(safe-area-inset-top)) 12px 6px; }
-.modos { display: flex; background: var(--panel); border-radius: 12px; padding: 3px; }
-.modos button { border: 0; background: transparent; color: var(--suave); font: inherit; font-size: 16px; padding: 9px 16px; border-radius: 9px; }
-.modos button.on { background: #2c353c; color: var(--texto); font-weight: 600; }
+#tinte { position: fixed; inset: 0; background: var(--fondo); transition: background-color .08s; pointer-events: none; }
+header { position: relative; display: flex; align-items: center; gap: 8px; padding: max(10px, env(safe-area-inset-top)) 12px 4px; }
+.seg { display: flex; background: rgba(0,0,0,.35); border-radius: 12px; padding: 3px; }
+.seg button { border: 0; background: transparent; color: var(--suave); font: inherit; font-size: 16px; padding: 9px 14px; border-radius: 9px; }
+.seg button.on { background: rgba(255,255,255,.18); color: var(--texto); font-weight: 600; }
+#estilos { position: relative; align-self: center; margin-top: 4px; }
+#estilos button { font-size: 15px; padding: 7px 14px; }
 .hueco { flex: 1; }
-.icono { width: 44px; height: 44px; border: 0; border-radius: 12px; background: var(--panel); color: var(--texto); display: grid; place-items: center; }
+.icono { width: 44px; height: 44px; border: 0; border-radius: 12px; background: rgba(0,0,0,.35); color: var(--texto); display: grid; place-items: center; }
 main { position: relative; flex: 1; display: grid; place-items: center; min-height: 0; }
 svg.vista { width: 100%; height: 100%; max-height: 100%; }
-svg.vista[hidden] { display: none; }
-.nota { font-weight: 650; fill: var(--texto); font-variant-numeric: tabular-nums; }
-.oct { fill: var(--suave); font-weight: 500; }
-.cents { fill: var(--texto); font-variant-numeric: tabular-nums; }
+svg.vista[hidden], [hidden] { display: none !important; }
+.nota { font-weight: 700; fill: var(--texto); }
+.oct { fill: var(--texto); font-weight: 600; opacity: .75; }
+.cents { fill: var(--texto); font-weight: 600; font-variant-numeric: tabular-nums; }
 .ayuda { fill: var(--suave); }
 footer { position: relative; display: flex; align-items: center; gap: 12px; padding: 8px 14px max(14px, env(safe-area-inset-bottom)); }
-#estado { flex: 1; color: var(--suave); font-size: 14px; line-height: 1.3; }
-#btnEmpezar { border: 0; border-radius: 999px; padding: 14px 26px; font: inherit; font-size: 17px; font-weight: 600; background: var(--afinado); color: #fff; }
-#btnEmpezar.parar { background: #5b2a22; }
+#estado { flex: 1; color: var(--texto); opacity: .8; font-size: 14px; line-height: 1.3; }
+#btnEmpezar { border: 0; border-radius: 999px; padding: 14px 26px; font: inherit; font-size: 17px; font-weight: 600; background: var(--ok); color: #fff; }
+#btnEmpezar.parar { background: rgba(0,0,0,.45); }
 dialog { background: var(--panel); color: var(--texto); border: 1px solid var(--linea); border-radius: 16px; width: min(92vw, 420px); padding: 18px; }
 dialog::backdrop { background: rgba(0,0,0,.55); }
 dialog h2 { margin: 0 0 12px; font-size: 19px; font-weight: 600; }
@@ -43,35 +45,61 @@ dialog .cerrar { width: 100%; border: 0; border-radius: 12px; padding: 12px; fon
 <body>
 <div id="tinte"></div>
 <header>
-  <div class="modos" role="tablist">
+  <div class="seg" role="tablist">
     <button id="mTocar" class="on" role="tab">Tocar</button>
     <button id="mAfinar" role="tab">Afinar</button>
   </div>
   <div class="hueco"></div>
   <button id="btnAjustes" class="icono" aria-label="Ajustes"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button>
 </header>
+<div id="estilos" class="seg" role="tablist" aria-label="Vista para tocar">
+  <button data-v="circulo">Círculo</button><button data-v="barra">Barra</button><button data-v="linea">Línea</button>
+</div>
 
 <main>
-  <!-- Tocar: anillo que crece si vas alto y encoge si vas bajo, de un vistazo -->
-  <svg id="vTocar" class="vista" viewBox="0 0 400 480" aria-label="Afinación de la nota que suena">
-    <circle id="anillo" cx="200" cy="220" r="125" fill="#5c666e" opacity="0.35"/>
-    <circle cx="200" cy="220" r="125" fill="none" stroke="#eef1f3" stroke-width="3" stroke-dasharray="9 7" opacity="0.85"/>
-    <text id="tNota" class="nota" x="200" y="248" text-anchor="middle" font-size="92">–</text>
-    <text id="tOct" class="oct" x="200" y="290" text-anchor="middle" font-size="22"></text>
-    <text id="tCents" class="cents" x="200" y="410" text-anchor="middle" font-size="30"></text>
-    <text id="tEco" class="ayuda" x="200" y="442" text-anchor="middle" font-size="17"></text>
+  <!-- Tocar · Círculo: compacto, con la nota dentro -->
+  <svg id="vCirculo" class="vista" viewBox="0 0 400 440" aria-label="Afinación en círculo">
+    <circle id="cVivo" cx="200" cy="200" r="70" fill="#ffffff" fill-opacity="0.22" stroke="#ffffff" stroke-width="6"/>
+    <circle cx="200" cy="200" r="70" fill="none" stroke="#ffffff" stroke-width="3" stroke-dasharray="8 6" opacity="0.9"/>
+    <text id="cNota" class="nota" x="200" y="216" text-anchor="middle" font-size="46">–</text>
+    <text id="cCents" class="cents" x="200" y="345" text-anchor="middle" font-size="32"></text>
+    <text id="cEco" class="cents" x="200" y="378" text-anchor="middle" font-size="18" opacity=".8"></text>
+  </svg>
+
+  <!-- Tocar · Barra vertical: la marca sube si vas alto y baja si vas bajo -->
+  <svg id="vBarra" class="vista" viewBox="0 0 400 440" hidden aria-label="Afinación en barra">
+    <rect x="232" y="50" width="36" height="300" rx="6" fill="#000000" fill-opacity="0.28"/>
+    <rect id="bZona" x="232" y="170" width="36" height="60" fill="#ffffff" fill-opacity="0.28"/>
+    <line x1="220" y1="200" x2="280" y2="200" stroke="#ffffff" stroke-width="3"/>
+    <rect id="bMarca" x="210" y="191" width="80" height="18" rx="5" fill="#ffffff"/>
+    <text x="250" y="40" text-anchor="middle" class="cents" font-size="15" opacity=".8">alto</text>
+    <text x="250" y="375" text-anchor="middle" class="cents" font-size="15" opacity=".8">bajo</text>
+    <text id="bNota" class="nota" x="192" y="210" text-anchor="end" font-size="56">–</text>
+    <text id="bCents" class="cents" x="192" y="252" text-anchor="end" font-size="28"></text>
+    <text id="bEco" class="cents" x="192" y="280" text-anchor="end" font-size="17" opacity=".8"></text>
+  </svg>
+
+  <!-- Tocar · Línea: los últimos segundos, como un osciloscopio -->
+  <svg id="vLinea" class="vista" viewBox="0 0 400 440" hidden aria-label="Afinación en línea">
+    <text id="lNota" class="nota" x="200" y="70" text-anchor="middle" font-size="46">–</text>
+    <rect x="16" y="110" width="368" height="260" rx="8" fill="#000000" fill-opacity="0.28"/>
+    <rect id="lZona" x="16" y="214" width="368" height="52" fill="#ffffff" fill-opacity="0.22"/>
+    <line x1="16" y1="240" x2="384" y2="240" stroke="#ffffff" stroke-width="2" opacity=".8"/>
+    <text x="24" y="132" class="cents" font-size="14" opacity=".75">alto</text>
+    <text x="24" y="362" class="cents" font-size="14" opacity=".75">bajo</text>
+    <g id="lTrazos" fill="none" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"></g>
+    <text id="lCents" class="cents" x="200" y="410" text-anchor="middle" font-size="28"></text>
   </svg>
 
   <!-- Afinar: dial de precisión -->
   <svg id="vAfinar" class="vista" viewBox="0 0 400 480" hidden aria-label="Dial de afinación">
     <g id="marcas"></g>
-    <path id="zonaOk" fill="var(--afinado)" opacity="0.28"/>
-    <line id="aguja" x1="200" y1="250" x2="200" y2="80" stroke="#eef1f3" stroke-width="4" stroke-linecap="round"/>
-    <circle cx="200" cy="250" r="9" fill="#eef1f3"/>
-    <text id="dNota" class="nota" x="200" y="365" text-anchor="middle" font-size="78">–</text>
-    <text id="dOct" class="oct" x="200" y="398" text-anchor="middle" font-size="20"></text>
-    <text id="dCents" class="cents" x="200" y="300" text-anchor="middle" font-size="28"></text>
-    <text id="dHz" class="ayuda" x="200" y="440" text-anchor="middle" font-size="17"></text>
+    <path id="zonaOk" fill="#ffffff" fill-opacity="0.3"/>
+    <line id="aguja" x1="200" y1="250" x2="200" y2="80" stroke="#ffffff" stroke-width="4" stroke-linecap="round"/>
+    <circle cx="200" cy="250" r="9" fill="#ffffff"/>
+    <text id="dCents" class="cents" x="200" y="305" text-anchor="middle" font-size="28"></text>
+    <text id="dNota" class="nota" x="200" y="378" text-anchor="middle" font-size="72">–</text>
+    <text id="dHz" class="ayuda" x="200" y="425" text-anchor="middle" font-size="17"></text>
   </svg>
 </main>
 
@@ -85,6 +113,8 @@ dialog .cerrar { width: 100%; border: 0; border-radius: 12px; padding: 12px; fon
   <label class="campo">Instrumento<select id="selInstr"></select></label>
   <label class="campo">Nombre de las notas
     <select id="selNombres"><option value="escrita">Nota escrita del instrumento</option><option value="concierto">Nota de concierto (la que suena)</option></select></label>
+  <label class="campo">Color
+    <select id="selFondo"><option value="lleno">Toda la pantalla</option><option value="indicador">Solo el indicador</option></select></label>
   <label class="campo">La de referencia
     <span class="fila"><input id="inLa" type="number" min="415" max="466" step="1" inputmode="numeric"> Hz</span></label>
   <label class="campo">Margen de afinado
@@ -97,87 +127,122 @@ dialog .cerrar { width: 100%; border: 0; border-radius: 12px; padding: 12px; fon
 <script>
 'use strict';
 const $ = id => document.getElementById(id);
-const COLOR = { ok: '#1D9E75', alto: '#E0663A', bajo: '#3D8FE0', neutro: '#5c666e' };
+// Colores vivos: verde dentro del margen, rojo alto, azul bajo, gris en el ataque
+const COLOR = { ok: '#00A84F', alto: '#E0261B', bajo: '#1C5FE6', neutro: '#39424a', fondo: '#14181c' };
 
 /* ---------- Ajustes, guardados en el dispositivo ---------- */
-const AJ = Object.assign({ instr: 'saxo-alto', nombres: 'escrita', la: 440, margen: 10, modo: 'tocar' },
+const AJ = Object.assign({ instr: 'saxo-alto', nombres: 'escrita', la: 440, margen: 10, modo: 'tocar', vista: 'circulo', fondo: 'lleno' },
   (() => { try { return JSON.parse(localStorage.getItem('afinador-ajustes')) || {}; } catch (e) { return {}; } })());
 const guardaAjustes = () => { try { localStorage.setItem('afinador-ajustes', JSON.stringify(AJ)); } catch (e) {} };
 let instr = Motor.instrument(AJ.instr);
 
 for (const i of Motor.INSTRUMENTS) { const o = document.createElement('option'); o.value = i.id; o.textContent = i.name; $('selInstr').appendChild(o); }
-function pintaAjustes() {
-  $('selInstr').value = AJ.instr; $('selNombres').value = AJ.nombres; $('inLa').value = AJ.la; $('selMargen').value = String(AJ.margen);
-}
-$('btnAjustes').onclick = () => { pintaAjustes(); $('ajustes').showModal(); };
+$('btnAjustes').onclick = () => {
+  $('selInstr').value = AJ.instr; $('selNombres').value = AJ.nombres; $('selFondo').value = AJ.fondo; $('inLa').value = AJ.la; $('selMargen').value = String(AJ.margen);
+  $('ajustes').showModal();
+};
 $('btnCerrar').onclick = () => $('ajustes').close();
 $('ajustes').addEventListener('close', () => {
   const la = parseInt($('inLa').value, 10);
-  AJ.instr = $('selInstr').value; AJ.nombres = $('selNombres').value; AJ.margen = parseInt($('selMargen').value, 10);
+  AJ.instr = $('selInstr').value; AJ.nombres = $('selNombres').value; AJ.fondo = $('selFondo').value; AJ.margen = parseInt($('selMargen').value, 10);
   if (la >= 415 && la <= 466) AJ.la = la;
   guardaAjustes();
   const antes = instr; instr = Motor.instrument(AJ.instr);
   if (seg) seg.aRef = AJ.la;
   if (mic && antes.win !== instr.win) { para(); empieza(); }
-  dibujaDial(); pieInfo();
+  zonas(); pieInfo(); pinta(ultEstado);
 });
 
-/* ---------- Modos ---------- */
-function ponModo(m) {
-  AJ.modo = m; guardaAjustes();
-  $('mTocar').classList.toggle('on', m === 'tocar'); $('mAfinar').classList.toggle('on', m === 'afinar');
-  $('vTocar').toggleAttribute('hidden', m !== 'tocar'); $('vAfinar').toggleAttribute('hidden', m !== 'afinar');
+/* ---------- Modos y vistas ---------- */
+const VISTAS = { circulo: 'vCirculo', barra: 'vBarra', linea: 'vLinea' };
+function muestra() {
+  const tocar = AJ.modo === 'tocar';
+  $('mTocar').classList.toggle('on', tocar); $('mAfinar').classList.toggle('on', !tocar);
+  $('estilos').toggleAttribute('hidden', !tocar);
+  for (const b of $('estilos').children) b.classList.toggle('on', b.dataset.v === AJ.vista);
+  for (const [v, id] of Object.entries(VISTAS)) $(id).toggleAttribute('hidden', !(tocar && AJ.vista === v));
+  $('vAfinar').toggleAttribute('hidden', tocar);
 }
-$('mTocar').onclick = () => ponModo('tocar');
-$('mAfinar').onclick = () => ponModo('afinar');
+$('mTocar').onclick = () => { AJ.modo = 'tocar'; guardaAjustes(); muestra(); };
+$('mAfinar').onclick = () => { AJ.modo = 'afinar'; guardaAjustes(); muestra(); };
+for (const b of $('estilos').children) b.onclick = () => { AJ.vista = b.dataset.v; guardaAjustes(); muestra(); };
 
-/* ---------- Nombres de nota ---------- */
+/* ---------- Nombres y colores ---------- */
 function nombre(midiSuena) {
   const m = AJ.nombres === 'escrita' ? midiSuena - instr.tr : midiSuena;
-  return { n: Motor.midiName(m), oct: Math.floor(Math.round(m) / 12) - 1 };
+  return Motor.midiName(m) + '<tspan font-size="0.55em" dx="3" opacity=".8">' + (Math.floor(Math.round(m) / 12) - 1) + '</tspan>';
 }
-const colorDe = (c, ataque) => ataque ? COLOR.neutro : Math.abs(c) <= AJ.margen ? COLOR.ok : c > 0 ? COLOR.alto : COLOR.bajo;
+const clase = (c, ataque) => ataque ? 'neutro' : Math.abs(c) <= AJ.margen ? 'ok' : c > 0 ? 'alto' : 'bajo';
 const fmtC = c => (Math.round(c) > 0 ? '+' : '') + Math.round(c) + ' ¢';
+const lleno = () => AJ.fondo === 'lleno';
+// Con la pantalla de color, el indicador va en blanco; si no, el indicador lleva el color
+const tinta = k => lleno() || k === 'neutro' ? '#ffffff' : COLOR[k];
 
-/* ---------- Dial ---------- */
+/* ---------- Dial y zonas de afinado ---------- */
 const CX = 200, CY = 250, R = 165;
 const punto = (c, r) => { const a = (c / 50) * (Math.PI * 0.42); return [CX + r * Math.sin(a), CY - r * Math.cos(a)]; };
-function dibujaDial() {
+function zonas() {
   let h = '';
   for (let c = -50; c <= 50; c += 5) {
     const largo = c % 10 === 0, [x1, y1] = punto(c, R), [x2, y2] = punto(c, R - (largo ? 22 : 12));
-    h += `<line x1="${x1.toFixed(1)}" y1="${y1.toFixed(1)}" x2="${x2.toFixed(1)}" y2="${y2.toFixed(1)}" stroke="${c === 0 ? '#eef1f3' : '#7d8890'}" stroke-width="${largo ? 3 : 2}"/>`;
-    if (largo) { const [tx, ty] = punto(c, R + 18); h += `<text x="${tx.toFixed(1)}" y="${(ty + 5).toFixed(1)}" text-anchor="middle" font-size="15" class="ayuda">${c > 0 ? '+' + c : c}</text>`; }
+    h += `<line x1="${x1.toFixed(1)}" y1="${y1.toFixed(1)}" x2="${x2.toFixed(1)}" y2="${y2.toFixed(1)}" stroke="#ffffff" stroke-opacity="${c === 0 ? 1 : .6}" stroke-width="${largo ? 3 : 2}"/>`;
+    if (largo) { const [tx, ty] = punto(c, R + 18); h += `<text x="${tx.toFixed(1)}" y="${(ty + 5).toFixed(1)}" text-anchor="middle" font-size="15" class="cents" opacity=".8">${c > 0 ? '+' + c : c}</text>`; }
   }
-  h += `<text x="40" y="275" font-size="16" class="ayuda">bajo</text><text x="360" y="275" text-anchor="end" font-size="16" class="ayuda">alto</text>`;
   $('marcas').innerHTML = h;
   const m = AJ.margen, [ax, ay] = punto(-m, R - 26), [bx, by] = punto(m, R - 26), [cx2, cy2] = punto(m, R), [dx, dy] = punto(-m, R);
   $('zonaOk').setAttribute('d', `M${ax} ${ay} A${R - 26} ${R - 26} 0 0 1 ${bx} ${by} L${cx2} ${cy2} A${R} ${R} 0 0 0 ${dx} ${dy}Z`);
+  $('bZona').setAttribute('y', 200 - m * 3); $('bZona').setAttribute('height', m * 6);
+  $('lZona').setAttribute('y', 240 - m * 2.6); $('lZona').setAttribute('height', m * 5.2);
+}
+
+/* ---------- Línea: historia de los últimos segundos ---------- */
+const VENTANA = 4000, hist = [];
+function dibujaLinea(ahora) {
+  while (hist.length && hist[0].t < ahora - VENTANA) hist.shift();
+  const trazos = {}; let prev = null;
+  for (const p of hist) {
+    if (p.c == null) { prev = null; continue; }
+    const x = (384 - (ahora - p.t) / VENTANA * 368).toFixed(1), y = (240 - Math.max(-50, Math.min(50, p.c)) * 2.6).toFixed(1);
+    const col = tinta(p.k);
+    if (!trazos[col]) trazos[col] = '';
+    trazos[col] += (prev && prev.col === col ? 'L' : (prev ? 'M' + prev.x + ' ' + prev.y + 'L' : 'M')) + x + ' ' + y;
+    prev = { x, y, col };
+  }
+  $('lTrazos').innerHTML = Object.entries(trazos).map(([c, d]) => `<path d="${d}" stroke="${c}"/>`).join('');
 }
 
 /* ---------- Pintar ---------- */
-let ultHz = 0;
+let ultHz = 0, ultEstado = { modo: 'nada' };
 function pinta(e) {
+  ultEstado = e;
   const tinte = $('tinte');
   if (e.modo === 'nada') {
-    $('anillo').setAttribute('r', 125); $('anillo').setAttribute('fill', COLOR.neutro);
-    $('tNota').textContent = '–'; $('tOct').textContent = ''; $('tCents').textContent = ''; $('tEco').textContent = '';
-    $('dNota').textContent = '–'; $('dOct').textContent = ''; $('dCents').textContent = ''; $('dHz').textContent = '';
+    tinte.style.backgroundColor = COLOR.fondo;
+    $('cVivo').setAttribute('r', 70); $('cVivo').setAttribute('stroke', '#ffffff'); $('cVivo').setAttribute('fill', '#ffffff');
+    $('bMarca').setAttribute('y', 191); $('bMarca').setAttribute('fill', '#ffffff'); $('bMarca').setAttribute('opacity', '.35');
+    for (const id of ['cNota', 'bNota', 'lNota', 'dNota']) $(id).textContent = '–';
+    for (const id of ['cCents', 'bCents', 'lCents', 'dCents', 'cEco', 'bEco', 'dHz']) $(id).textContent = '';
     $('aguja').setAttribute('transform', 'rotate(0 200 250)'); $('aguja').setAttribute('opacity', '0.35');
-    tinte.style.opacity = 0; return;
+    return;
   }
-  const c = Math.max(-50, Math.min(50, e.cents)), col = colorDe(c, e.ataque), nm = nombre(e.midi);
-  // Tocar
-  $('anillo').setAttribute('r', (125 + c * 1.5).toFixed(1)); $('anillo').setAttribute('fill', col);
-  $('tNota').textContent = nm.n; $('tOct').textContent = nm.oct;
-  $('tCents').textContent = e.ataque ? '' : fmtC(c);
-  $('tEco').textContent = e.modo === 'eco' ? 'media de la nota' : '';
-  // Afinar
-  $('dNota').textContent = nm.n; $('dOct').textContent = nm.oct; $('dCents').textContent = fmtC(c);
+  const c = Math.max(-50, Math.min(50, e.cents)), k = clase(c, e.ataque), col = tinta(k), nm = nombre(e.midi);
+  const txt = e.ataque ? '' : fmtC(c), eco = e.modo === 'eco' ? 'media de la nota' : '';
+  tinte.style.backgroundColor = lleno() ? (e.modo === 'eco' && k !== 'neutro' ? mezcla(COLOR[k]) : COLOR[k]) : COLOR.fondo;
+  // Círculo
+  $('cVivo').setAttribute('r', (70 + c * 0.9).toFixed(1)); $('cVivo').setAttribute('stroke', col); $('cVivo').setAttribute('fill', col);
+  $('cNota').innerHTML = nm; $('cCents').textContent = txt; $('cEco').textContent = eco;
+  // Barra
+  $('bMarca').setAttribute('y', (200 - c * 3 - 9).toFixed(1)); $('bMarca').setAttribute('fill', col); $('bMarca').setAttribute('opacity', '1');
+  $('bNota').innerHTML = nm; $('bCents').textContent = txt; $('bEco').textContent = eco;
+  // Línea
+  $('lNota').innerHTML = nm; $('lCents').textContent = e.modo === 'eco' ? 'media ' + txt : txt;
+  // Dial
+  $('dNota').innerHTML = nm; $('dCents').textContent = fmtC(c);
   $('aguja').setAttribute('transform', `rotate(${(c / 50 * 0.42 * 180).toFixed(1)} 200 250)`); $('aguja').setAttribute('opacity', '1');
   $('dHz').textContent = ultHz ? ultHz.toFixed(1) + ' Hz' : '';
-  tinte.style.backgroundColor = col; tinte.style.opacity = e.ataque ? 0 : (e.modo === 'eco' ? 0.14 : 0.24);
 }
+// Tras acabar la nota, el mismo color algo más oscuro
+function mezcla(hex) { const n = parseInt(hex.slice(1), 16), f = v => Math.round(v * 0.62 + 0x14 * 0.38); return `rgb(${f(n >> 16)},${f((n >> 8) & 255)},${f(n & 255)})`; }
 
 /* ---------- Micrófono y análisis ---------- */
 let ctx = null, mic = null, seg = null, timer = 0, wake = null, sesion = null;
@@ -192,12 +257,15 @@ async function empieza() {
   mic = { stream, src, an, buf: new Float32Array(an.fftSize) };
   sesion = { inicio: Date.now(), instr: instr.id, la: AJ.la, notas: [] };
   seg = new Afinador.Seguidor({ aRef: AJ.la, onNota: n => { sesion.notas.push([n.midi, +n.cents.toFixed(1), +n.desv.toFixed(1), Math.round(n.dur), +n.nivel.toFixed(4), Math.round(n.t)]); if (sesion.notas.length % 20 === 0) guardaSesion(); } });
-  const t0 = performance.now();
+  const t0 = performance.now(); hist.length = 0;
   timer = setInterval(() => {
     mic.an.getFloatTimeDomainData(mic.buf);
     const p = Motor.detectPitch(mic.buf, ctx.sampleRate, instr.fmin, instr.fmax);
     if (p.f > 0) ultHz = p.f;
-    pinta(seg.paso(p.f, p.rms, performance.now() - t0));
+    const ahora = performance.now() - t0, e = seg.paso(p.f, p.rms, ahora);
+    hist.push(e.modo === 'vivo' ? { t: ahora, c: e.cents, k: clase(e.cents, e.ataque) } : { t: ahora, c: null });
+    pinta(e);
+    if (AJ.modo === 'tocar' && AJ.vista === 'linea') dibujaLinea(ahora);
   }, 20);
   $('btnEmpezar').textContent = 'Parar'; $('btnEmpezar').classList.add('parar');
   pieInfo(); pideWake();
@@ -208,7 +276,7 @@ function para() {
   guardaSesion();
   if (mic) { try { mic.src.disconnect(); } catch (e) {} mic.stream.getTracks().forEach(t => t.stop()); mic = null; }
   try { if (wake) { wake.release(); wake = null; } } catch (e) {}
-  pinta({ modo: 'nada' });
+  pinta({ modo: 'nada' }); hist.length = 0; $('lTrazos').innerHTML = '';
   $('btnEmpezar').textContent = 'Empezar'; $('btnEmpezar').classList.remove('parar');
   const n = sesion ? sesion.notas.length : 0;
   estado(n ? `Sesión guardada: ${n} notas.` : 'Pulsa Empezar y toca.');
@@ -232,7 +300,7 @@ document.addEventListener('visibilitychange', () => { if (document.visibilitySta
 function estado(t) { $('estado').textContent = t; }
 function pieInfo() { if (mic) estado(`${instr.name} · La ${AJ.la} Hz · ${AJ.nombres === 'escrita' ? 'nota escrita' : 'nota de concierto'}`); }
 
-dibujaDial(); ponModo(AJ.modo); pinta({ modo: 'nada' });
+zonas(); muestra(); pinta({ modo: 'nada' });
 if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
 </script>
 </body>

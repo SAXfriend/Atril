@@ -8,11 +8,13 @@ App ligera para el móvil: se deja al lado del atril mientras tocas y te dice de
 
 ## Las dos pantallas
 
-**Tocar.** Para mirarla de reojo mientras lees la partitura.
-- El círculo discontinuo es la referencia. El círculo de color crece si vas **alto** y encoge si vas **bajo**.
-- El color de toda la pantalla lo dice también: **verde** afinado, **naranja** alto, **azul** bajo.
-- El principio de cada nota (el ataque) se muestra en gris y no cuenta: solo cuenta la nota ya asentada.
-- Al terminar una nota, la pantalla se queda un momento con su **media** («media de la nota»), porque lo normal es mirar justo después de tocarla.
+**Tocar.** Para mirarla de reojo mientras lees la partitura. Toda la pantalla se pone de un color fuerte:
+**verde** si estás dentro del margen de afinado, **rojo** si vas alto y **azul** si vas bajo. El principio de cada nota (el ataque) sale en gris y no cuenta. Al terminar una nota, la pantalla se queda un momento con su **media**, en el mismo color algo más oscuro.
+
+Hay tres vistas, que se eligen con los botones de arriba:
+- **Círculo**: pequeño, con la nota dentro. El círculo blanco crece si vas alto y encoge si vas bajo respecto al discontinuo.
+- **Barra**: una marca sube por una barra vertical si vas alto y baja si vas bajo; la franja clara es el margen de afinado.
+- **Línea**: como un osciloscopio, dibuja la afinación de los últimos 4 segundos. Se ve cómo entras en la nota, si se mantiene y si cae al final.
 
 **Afinar.** Dial de precisión, como un afinador normal, para afinar el instrumento: aguja, centésimas y frecuencia en Hz.
 
@@ -27,6 +29,7 @@ App ligera para el móvil: se deja al lado del atril mientras tocas y te dice de
 - **Instrumento**: los mismos que el Atril. Por defecto, saxofón alto.
 - **Nombre de las notas**: nota escrita del instrumento (la de tu partitura) o nota de concierto (la que suena).
 - **La de referencia**: 440 Hz por defecto.
+- **Color**: en toda la pantalla (por defecto) o solo en el indicador, con el fondo oscuro.
 - **Margen de afinado**: cuántas centésimas arriba o abajo se consideran afinadas (±10 por defecto).
 
 ## Cómo decide qué es una nota
