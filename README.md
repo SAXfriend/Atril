@@ -16,6 +16,7 @@ La app está en **español** e **inglés**. Arranca en el idioma del dispositivo
 
 ## Novedades
 
+- **Diciembre de 2026 · Pantalla siempre encendida.** La pantalla ya no se apaga mientras la app está abierta, tanto si está sonando como si solo estás leyendo la partitura.
 - **Diciembre de 2026 · Barra con tres posiciones.** El botón **Barra** permite ver la línea y el fondo del compás, solo el fondo del compás, o nada.
 - **Diciembre de 2026 · Bucle.** Botón nuevo **Bucle**: repite un pasaje entre dos compases y, si quieres, sube el tempo en cada vuelta. Con **Corrección** encendida solo lo sube cuando la vuelta ha salido bien según el nivel elegido.
 - **Diciembre de 2026 · Inglés.** La app y esta documentación están también en inglés ([README.en.md](README.en.md)). El idioma se elige en la biblioteca.
@@ -37,6 +38,7 @@ La app está en **español** e **inglés**. Arranca en el idioma del dispositivo
 - **Corrección**: te escucha mientras tocas a tempo y marca sobre la partitura lo que has tocado de verdad.
 - **Bucle**: repite un pasaje entre dos compases y sube el tempo poco a poco.
 - **Sigue la forma de la obra**: repeticiones, casillas de 1ª y 2ª vez, D.C., D.S., coda y Fine.
+- **Pantalla siempre encendida**: mientras la app está abierta, la tablet no apaga la pantalla.
 - **Biblioteca**: guarda tus partituras en el dispositivo y funciona sin conexión una vez instalada.
 
 ## Instalar en la tablet
@@ -201,6 +203,7 @@ Cómo se comporta:
 
 ## Limitaciones conocidas
 
+- La pantalla se mantiene encendida mientras la app está abierta y a la vista. Si la tablet tiene activado el ahorro de batería, Android puede impedirlo y apagarla igualmente.
 - Una sola voz: el modo espera reconoce una nota cada vez, no acordes.
 - Instrumentos disponibles: saxofón soprano, alto y tenor, clarinete en Si♭, trompeta en Si♭ y flauta. Los instrumentos graves (saxofón barítono, trombón, bajo…) todavía no están.
 - Si el MusicXML tiene varias partes, se usa la primera.

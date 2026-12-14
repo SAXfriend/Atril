@@ -683,14 +683,22 @@ async function play(){
   if (H.mic) hearBegin(iN);
   S.playing = true; $('icoPlay').setAttribute('d', 'M6 5h12v14H6z'); $('btnPlay').setAttribute('aria-label', t('tr.stop'));
   schedule(); timer = setInterval(schedule, 25); raf = requestAnimationFrame(frame);
-  try { if (navigator.wakeLock) wake = await navigator.wakeLock.request('screen'); } catch(e){}
+  keepAwake();
 }
+// La pantalla no se apaga mientras la app está abierta y a la vista, se esté tocando o solo leyendo.
+// El sistema suelta el bloqueo al salir de la app; se vuelve a pedir al regresar.
+async function keepAwake(){
+  if (!navigator.wakeLock || document.visibilityState !== 'visible' || (wake && !wake.released)) return;
+  try { wake = await navigator.wakeLock.request('screen'); } catch(e){}
+}
+document.addEventListener('visibilitychange', keepAwake);
+window.addEventListener('pointerdown', keepAwake);
+keepAwake();
 function stop(ended){
   if (!S.playing) return;
   S.playing = false; clearInterval(timer); cancelAnimationFrame(raf); endWait(); hearEnd();
   $('icoPlay').setAttribute('d', 'M7 4.5v15l13-7.5z'); $('btnPlay').setAttribute('aria-label', t('tr.play'));
   if (master) { const m = master; m.gain.setTargetAtTime(0, ctx.currentTime, 0.01); master = ctx.createGain(); master.gain.value = 0.9; master.connect(ctx.destination); setTimeout(() => m.disconnect(), 400); }
-  try { if (wake) { wake.release(); wake = null; } } catch(e){}
   if (S.tl) { S.q = ended ? 0 : S.tl.seq[Motor.locate(S.tl, Math.min(S.q, S.tl.total - 1e-6))].start; lastK = -1; draw(true); }
   setDot(-1, false);
 }
@@ -732,7 +740,7 @@ async function startWait(){
   S.playing = true; $('icoPlay').setAttribute('d', 'M6 5h12v14H6z'); $('btnPlay').setAttribute('aria-label', t('tr.stop'));
   S.q = notes[i].q; lastK = -1; draw(true);
   W.timer = setInterval(waitTick, 20);
-  try { if (navigator.wakeLock) wake = await navigator.wakeLock.request('screen'); } catch(e){}
+  keepAwake();
 }
 function endWait(){
   clearInterval(W.timer); W.on = false;

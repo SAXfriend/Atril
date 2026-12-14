@@ -16,6 +16,7 @@ The app is available in **English** and **Spanish**. It starts in your device's 
 
 ## What's new
 
+- **December 2026 · Screen always on.** The screen no longer turns off while the app is open, whether it is playing or you are just reading the score.
 - **December 2026 · Cursor with three positions.** The **Cursor** button lets you see the line and the bar background, only the bar background, or nothing.
 - **December 2026 · Loop.** New **Loop** button: it repeats a passage between two bars and, if you want, raises the tempo on every lap. With **Check** on, it only raises it when the lap went well at the chosen level.
 - **December 2026 · English.** The app and this documentation are available in English. The language is chosen in the library.
@@ -37,6 +38,7 @@ The app is available in **English** and **Spanish**. It starts in your device's 
 - **Check**: it listens while you play in time and marks on the score what you actually played.
 - **Loop**: repeats a passage between two bars and raises the tempo little by little.
 - **Follows the form of the piece**: repeats, 1st and 2nd endings, D.C., D.S., coda and Fine.
+- **Screen always on**: while the app is open, the tablet does not turn the screen off.
 - **Library**: keeps your scores on the device and works offline once installed.
 
 ## Install on the tablet
@@ -201,6 +203,7 @@ How it behaves:
 
 ## Known limitations
 
+- The screen stays on while the app is open and visible. If the tablet has battery saver turned on, Android may prevent this and turn it off anyway.
 - One voice only: wait mode recognises one note at a time, not chords.
 - Available instruments: soprano, alto and tenor saxophone, B♭ clarinet, B♭ trumpet and flute. Low instruments (baritone saxophone, trombone, bass…) are not available yet.
 - If the MusicXML has several parts, the first one is used.
