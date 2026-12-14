@@ -154,21 +154,23 @@ Useful details:
 
 For drilling a passage: it repeats it non-stop and, if you want, keeps raising the tempo.
 
-1. Turn **Loop** on. A row with three settings appears under the buttons, and two blue brackets mark the passage on the score.
+1. Turn **Loop** on. A row with its settings appears under the buttons, and two blue brackets mark the passage on the score.
 2. Choose the **first bar** and the **last bar** (the numbers are the ones printed in the score).
 3. Choose how much to **raise the tempo per lap**: from 0 (no change) to +10 beats per minute.
-4. Set the starting tempo as usual and press the round button.
+4. With **Bar between laps** you choose whether a bar of clicks sounds between one lap and the next.
+5. Set the starting tempo as usual and press the round button.
 
 How it behaves:
 
-- Each lap starts where the previous one ends, without losing the beat. If **Count-in** is on, a bar of clicks sounds between laps so you can breathe and get ready; if it is off, the passage repeats straight away.
+- Each lap starts where the previous one ends, without losing the beat. With **Bar between laps** on, a bar of clicks sounds between laps so you can breathe and get ready; with it off, the passage repeats straight away.
+- **Count-in** only applies when you start: it decides whether a bar of clicks sounds before the first lap. The bar between laps is a separate setting.
 - **Without Check**, the tempo goes up on every lap.
 - **With Check**, the tempo only goes up if the lap went well at the chosen **check level**: at most one note in ten with a mistake (wrong note, not played, or early or late entry). Tuning does not count. If it did not go well, the lap is repeated at the same tempo.
 - On the right of the row you can see which lap you are on and how the previous one went: “Lap 4 · last one, 15 of 16 right · up to 88”.
 - The Check marks are those of the last lap; they are refreshed note by note as you play the next one.
 - The loop also works with **Wait**: when you play the last note of the passage, the cursor goes back to the first. There is no tempo to raise there.
 - With the loop on, the round button always starts at the first bar of the passage.
-- The passage and the increase are remembered for each score. The tempo you reach is not saved: next time the score opens at its usual tempo.
+- The passage, the increase and the bar between laps are remembered for each score. The tempo you reach is not saved: next time the score opens at its usual tempo.
 - The tempo never goes above 220.
 - If the piece has repeats, the passage is the first time the first bar is played and, from there, the first time the last bar is played.
 

@@ -212,6 +212,7 @@ body.atril #top,body.atril .chips,body.atril #tap,body.atril #rng,body.atril #lo
       <label><span data-i18n="loop.from">Del compás</span><select class="sq" id="lpA" data-i18n-aria="loop.fromAria" aria-label="Compás inicial del bucle"></select></label>
       <label><span data-i18n="loop.to">al</span><select class="sq" id="lpB" data-i18n-aria="loop.toAria" aria-label="Compás final del bucle"></select></label>
       <label><span data-i18n="loop.inc">Subir el tempo</span><select class="sq" id="lpInc" data-i18n-aria="loop.incAria" aria-label="Incremento de tempo por vuelta"></select><span data-i18n="loop.perLap">por vuelta</span></label>
+      <button class="chip" id="lpGap" aria-pressed="true" data-i18n="loop.gap">Compás de espera</button>
       <span class="lstat" id="lpStat"></span>
     </div>
   </footer>
@@ -635,11 +636,11 @@ function schedule(){
 }
 // Prepara el arranque en el instante q: sitúa los índices y, con Entrada, el compás de clics previo.
 // Devuelve cuánto dura esa entrada, en negras.
-function prep(q){
+function prep(q, withLead){
   const lt = (arr, x) => { let i = 0; while (i < arr.length && arr[i].q < x - 1e-6) i++; return i; };
   iB = lt(S.tl.beats, q); iO = lt(S.tl.onsets, q); iN = lt(S.tl.notes, q);
   countIn = [];
-  if (!S.opts.entrada) return 0;
+  if (!withLead) return 0;
   const M = S.score.measures[S.tl.seq[Motor.locate(S.tl, q)].mi], u = Motor.beatUnit(M), n = Math.max(1, Math.round(M.beats * 4 / M.beatType / u));
   for (let j = 0; j < n; j++) countIn.push({ q: q - n * u + j * u, accent: j === 0 });
   return n * u;
@@ -671,7 +672,7 @@ async function play(){
   let lead = 0;
   if (S.tl) {
     if (S.q >= S.tl.total - 1e-6) S.q = startQ = 0;
-    lead = prep(startQ);
+    lead = prep(startQ, S.opts.entrada);
   } else { freeJ = 0; startQ = 0; }
   leadQ = lead; anchorQ = startQ - lead; anchorT = ctx.currentTime + 0.1;
   if (H.mic) hearBegin(iN);
@@ -919,7 +920,7 @@ function passEval(P, qEnd){
 }
 
 /* ---------- Bucle: repite un pasaje y, si se quiere, sube el tempo en cada vuelta ---------- */
-const LP = { on: false, a: 0, b: 0, inc: 0, qa: 0, qb: 0, lap: 0, msg: '', log: [] };
+const LP = { on: false, a: 0, b: 0, inc: 0, gap: true, qa: 0, qb: 0, lap: 0, msg: '', log: [] };
 const LP_INC = [0, 1, 2, 3, 4, 5, 6, 8, 10];
 // Sitúa el pasaje en la obra ya desplegada: primera vez que suena el compás inicial y, desde ahí,
 // primera vez que suena el final
@@ -942,18 +943,18 @@ function loopLoad(){
   for (const M of ms) for (const sel of [A, B]) { const o = document.createElement('option'); o.value = M.i; o.textContent = M.number; sel.append(o); }
   const sv = S.entry ? store.get('loop.' + S.entry.id, null) : null, n = ms.length;
   LP.a = sv && sv.a < n ? sv.a | 0 : 0; LP.b = sv && sv.b < n ? Math.max(LP.a, sv.b | 0) : Math.min(n - 1, LP.a + 3);
-  LP.inc = sv && LP_INC.includes(sv.inc) ? sv.inc : 0; LP.lap = 0; LP.msg = '';
+  LP.inc = sv && LP_INC.includes(sv.inc) ? sv.inc : 0; LP.gap = !(sv && sv.gap === false); LP.lap = 0; LP.msg = '';
   loopUI();
 }
 function loopUI(){
   $('oBucle').setAttribute('aria-pressed', LP.on); $('loopRow').hidden = !LP.on || !S.score;
-  $('lpA').value = LP.a; $('lpB').value = LP.b; $('lpInc').value = LP.inc;
+  $('lpA').value = LP.a; $('lpB').value = LP.b; $('lpInc').value = LP.inc; $('lpGap').setAttribute('aria-pressed', LP.gap);
   loopStat(); drawLoop();
 }
 function loopSet(){
   if (S.playing) stop();
   LP.lap = 0; LP.msg = '';
-  if (S.entry) store.set('loop.' + S.entry.id, { a: LP.a, b: LP.b, inc: LP.inc });
+  if (S.entry) store.set('loop.' + S.entry.id, { a: LP.a, b: LP.b, inc: LP.inc, gap: LP.gap });
   loopUI();
 }
 // Fin de una vuelta: la siguiente empieza donde acaba esta, con su compás de entrada si está encendida
@@ -966,7 +967,7 @@ function loopTurn(){
   } else if (LP.inc) setBpm(S.bpm + LP.inc, true);   // sin Corrección sube en cada vuelta
   LP.lap++; if (!H.on) LP.msg = '';
   startQ = LP.qa;
-  const lead = prep(startQ);
+  const lead = prep(startQ, LP.gap);   // el compás de espera entre vueltas es un ajuste del bucle, aparte de Entrada
   leadQ = lead; anchorQ = startQ - lead; anchorT = Tb;
   if (H.on) hearPass(iN);
   loopStat();
@@ -1060,6 +1061,7 @@ $('oBucle').onclick = () => {
 $('lpA').onchange = e => { LP.a = +e.target.value; if (LP.b < LP.a) LP.b = LP.a; loopSet(); };
 $('lpB').onchange = e => { LP.b = +e.target.value; if (LP.b < LP.a) LP.a = LP.b; loopSet(); };
 $('lpInc').onchange = e => { LP.inc = +e.target.value; loopSet(); };
+$('lpGap').onclick = () => { LP.gap = !LP.gap; loopSet(); };
 for (const it of Motor.INSTRUMENTS) { const o = document.createElement('option'); o.value = it.id; $('instr').append(o); }
 NIVELES.forEach((L, i) => { const o = document.createElement('option'); o.value = i + 1; $('nivel').append(o); });
 for (const L of I18n.LANGS) { const o = document.createElement('option'); o.value = L.id; o.textContent = L.name; $('lang').append(o); }

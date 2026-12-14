@@ -154,21 +154,23 @@ Detalles útiles:
 
 Sirve para machacar un pasaje: lo repite sin parar y, si quieres, va subiendo el tempo.
 
-1. Enciende **Bucle**. Debajo de los botones aparece una fila con tres ajustes, y sobre la partitura dos corchetes azules marcan el pasaje.
+1. Enciende **Bucle**. Debajo de los botones aparece una fila con sus ajustes, y sobre la partitura dos corchetes azules marcan el pasaje.
 2. Elige el **compás inicial** y el **compás final** (los números son los de la partitura).
 3. Elige cuánto **sube el tempo por vuelta**: de 0 (no sube) a +10 negras por minuto.
-4. Pon el tempo de partida como siempre y pulsa el botón redondo.
+4. Con **Compás de espera** eliges si entre vuelta y vuelta suena un compás de clics.
+5. Pon el tempo de partida como siempre y pulsa el botón redondo.
 
 Cómo se comporta:
 
-- Cada vuelta empieza donde acaba la anterior, sin perder el pulso. Si **Entrada** está encendida, entre vuelta y vuelta suena un compás de clics para respirar y prepararse; si está apagada, el pasaje se repite seguido.
+- Cada vuelta empieza donde acaba la anterior, sin perder el pulso. Con **Compás de espera** encendido, entre vuelta y vuelta suena un compás de clics para respirar y prepararse; apagado, el pasaje se repite seguido.
+- **Entrada** solo cuenta al arrancar: decide si suena un compás de clics antes de la primera vuelta. El compás entre vueltas va aparte.
 - **Sin Corrección**, el tempo sube en cada vuelta.
 - **Con Corrección**, el tempo solo sube si la vuelta ha salido bien con el **nivel de corrección** elegido: como mucho una de cada diez notas con fallo (nota distinta, sin sonar, o entrada antes o tarde). La afinación no cuenta. Si no sale, se repite al mismo tempo.
 - A la derecha de la fila se ve la vuelta en la que vas y cómo salió la anterior: «Vuelta 4 · la anterior, 15 de 16 bien · sube a 88».
 - Las marcas de la Corrección son las de la última vuelta; se van renovando nota a nota según tocas la siguiente.
 - Con **Espera**, el bucle también funciona: al tocar la última nota del pasaje, la barra vuelve a la primera. Ahí no hay tempo que subir.
 - Con el bucle encendido, el botón redondo arranca siempre en el compás inicial del pasaje.
-- El pasaje y el incremento se recuerdan para cada partitura. El tempo al que llegues no se guarda: la próxima vez la partitura abre con su tempo de siempre.
+- El pasaje, el incremento y el compás de espera se recuerdan para cada partitura. El tempo al que llegues no se guarda: la próxima vez la partitura abre con su tempo de siempre.
 - El tempo no pasa de 220.
 - Si la obra tiene repeticiones, el pasaje es la primera vez que suena el compás inicial y, desde ahí, la primera vez que suena el final.
 
