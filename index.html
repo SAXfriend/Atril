@@ -103,6 +103,9 @@ button{cursor:pointer}
 .chip::before{content:"";width:9px;height:9px;border-radius:50%;border:1.5px solid currentColor}
 .chip[aria-pressed="true"]{color:var(--ink);border-color:var(--accent)}
 .chip[aria-pressed="true"]::before{background:var(--accent);border-color:var(--accent)}
+/* Posición intermedia (Barra: solo el fondo del compás): punto medio relleno */
+.chip[aria-pressed="mixed"]{color:var(--ink);border-color:var(--accent)}
+.chip[aria-pressed="mixed"]::before{background:linear-gradient(90deg,var(--accent) 50%,transparent 50%);border-color:var(--accent)}
 select.sq{font-weight:600;font-size:14px;max-width:200px}
 .fld{display:flex;flex-direction:column;gap:6px;font-weight:600;font-size:14px}
 .fld select.sq{max-width:none;width:100%}
@@ -248,13 +251,15 @@ const stage = $('stage'), scoreView = $('scoreView'), pdfView = $('pdfView'), ov
 const S = {
   entry: null, score: null, tl: null, view: 'score', q: 0, bpm: 100, playing: false,
   zoom: 1, pdf: null, pdfMode: 'page', geomScore: null, geomPdf: null, scoreDirty: false, pdfDirty: false,
-  opts: { negra: true, ritmo: false, melodia: false, entrada: true, barra: true, espera: false, corr: false }, meter: 4
+  opts: { negra: true, ritmo: false, melodia: false, entrada: true, barra: 2, espera: false, corr: false }, meter: 4
 };
 const store = {
   get(k, d){ try { const v = localStorage.getItem('atril.' + k); return v === null ? d : JSON.parse(v); } catch(e){ return d; } },
   set(k, v){ try { localStorage.setItem('atril.' + k, JSON.stringify(v)); } catch(e){} }
 };
 Object.assign(S.opts, store.get('opts', {}));
+// Barra tiene tres posiciones: 2 = línea y fondo del compás, 1 = solo el fondo, 0 = nada
+S.opts.barra = S.opts.barra === true ? 2 : [0, 1, 2].includes(S.opts.barra) ? S.opts.barra : 0;
 S.zoom = store.get('zoom', 1); S.pdfMode = store.get('pdfMode', 'page');
 S.instr = Motor.instrument(store.get('instr', 'saxo-alto'));
 /* Niveles de la Corrección: margen de entrada (fracción del pulso, con un mínimo en segundos) y
@@ -558,7 +563,8 @@ function draw(force){
   if (!g || !S.opts.barra) { bar.remove(); cur.remove(); lastK = k; return; }
   const host = S.view === 'score' ? ovScore : (pageEls[g.page] && pageEls[g.page].ov);
   if (!host) return;
-  if (host !== lastHost || !bar.isConnected) { host.append(cur, bar); lastHost = host; }
+  if (host !== lastHost || !cur.isConnected) { host.append(cur); lastHost = host; }
+  if (S.opts.barra === 2) { if (bar.parentNode !== host) host.append(bar); } else bar.remove();
   const pad = g.h * 0.9, x = Motor.barX(g, M.lenQ, local);
   bar.style.height = (g.h + 2 * pad) + 'px';
   bar.style.transform = 'translate(' + x.toFixed(1) + 'px,' + (g.y - pad).toFixed(1) + 'px)';
@@ -1038,9 +1044,12 @@ let taps = [];
 $('tap').onclick = () => { const n = performance.now(); taps = taps.filter(t => n - t < 2500); taps.push(n); if (taps.length >= 3) setBpm(60000 * (taps.length - 1) / (taps[taps.length - 1] - taps[0])); };
 const OPT = { oNegra: 'negra', oRitmo: 'ritmo', oMelodia: 'melodia', oEntrada: 'entrada', oBarra: 'barra', oEspera: 'espera', oCorr: 'corr' };
 for (const id in OPT) {
-  $(id).setAttribute('aria-pressed', S.opts[OPT[id]]);
+  const pressed = () => OPT[id] === 'barra' ? ['false', 'mixed', 'true'][S.opts.barra] : S.opts[OPT[id]];
+  $(id).setAttribute('aria-pressed', pressed());
   $(id).onclick = () => {
-    const k = OPT[id]; if ((k === 'espera' || k === 'corr') && S.playing) stop();
+    const k = OPT[id];
+    // Barra pasa por sus tres posiciones: línea y fondo, solo fondo, nada
+    if (k === 'barra') { S.opts.barra = (S.opts.barra + 2) % 3; $(id).setAttribute('aria-pressed', pressed()); store.set('opts', S.opts); lastK = -1; draw(true); return; } if ((k === 'espera' || k === 'corr') && S.playing) stop();
     S.opts[k] = !S.opts[k];
     // Espera y Corrección usan el micrófono de dos maneras distintas: solo una a la vez
     if (S.opts[k] && (k === 'espera' || k === 'corr')) { const o = k === 'espera' ? 'corr' : 'espera'; S.opts[o] = false; $(o === 'corr' ? 'oCorr' : 'oEspera').setAttribute('aria-pressed', false); }

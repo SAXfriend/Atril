@@ -16,6 +16,7 @@ The app is available in **English** and **Spanish**. It starts in your device's 
 
 ## What's new
 
+- **December 2026 · Cursor with three positions.** The **Cursor** button lets you see the line and the bar background, only the bar background, or nothing.
 - **December 2026 · Loop.** New **Loop** button: it repeats a passage between two bars and, if you want, raises the tempo on every lap. With **Check** on, it only raises it when the lap went well at the chosen level.
 - **December 2026 · English.** The app and this documentation are available in English. The language is chosen in the library.
 - **December 2026 · Tuner for playing (separate app).** A light tuner for your phone to keep beside you while you play: at a glance it tells you whether each note is in tune, sharp or flat, and it has a dial for tuning up. It is at https://saxfriend.github.io/Atril/afinador/ (for now in Spanish only). Prototype, being tested.
@@ -66,9 +67,19 @@ It can also be used on a computer, by opening the same address in the browser.
 | **Check** | The app listens while you play in time and marks each note on the score (see below). |
 | **Loop** | Repeats a passage between two bars, optionally raising the tempo (see below). |
 | **Count-in** | A full bar of clicks sounds before starting, so you can pick up the tempo. |
-| **Cursor** | Shows the moving cursor on the score. |
+| **Cursor** | Shows where you are on the score. It has three positions (see below the table). |
 
 A button is on when its dot is filled and its border is coloured.
+
+**Cursor** changes position every time you tap it:
+
+| Dot on the button | What you see |
+|---|---|
+| Filled | The line that moves from note to note and the shaded background of the bar being played. |
+| Half filled | Only the shaded background of the bar. |
+| Empty | Nothing. |
+
+It applies to every mode. **Check** and **Wait** work the same in any of the three positions.
 
 The two-arrow button (bottom right) is **stand mode**: it hides almost all the controls to leave more room for the score.
 

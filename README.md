@@ -16,6 +16,7 @@ La app está en **español** e **inglés**. Arranca en el idioma del dispositivo
 
 ## Novedades
 
+- **Diciembre de 2026 · Barra con tres posiciones.** El botón **Barra** permite ver la línea y el fondo del compás, solo el fondo del compás, o nada.
 - **Diciembre de 2026 · Bucle.** Botón nuevo **Bucle**: repite un pasaje entre dos compases y, si quieres, sube el tempo en cada vuelta. Con **Corrección** encendida solo lo sube cuando la vuelta ha salido bien según el nivel elegido.
 - **Diciembre de 2026 · Inglés.** La app y esta documentación están también en inglés ([README.en.md](README.en.md)). El idioma se elige en la biblioteca.
 - **Diciembre de 2026 · Afinador para tocar (app aparte).** Afinador ligero para el móvil que se deja al lado mientras tocas: de un vistazo dice si cada nota sale afinada, alta o baja, y tiene un dial para afinar. Está en https://saxfriend.github.io/Atril/afinador/ y se explica en [afinador/README.md](afinador/README.md). Prototipo en pruebas.
@@ -66,9 +67,19 @@ También se puede usar en un ordenador, abriendo la misma dirección en el naveg
 | **Corrección** | La app te escucha mientras tocas a tempo y marca cada nota sobre la partitura (ver abajo). |
 | **Bucle** | Repite un pasaje entre dos compases, con subida de tempo opcional (ver abajo). |
 | **Entrada** | Antes de empezar suena un compás entero de clics para coger el tempo. |
-| **Barra** | Muestra la barra de tiempos sobre la partitura. |
+| **Barra** | Muestra por dónde vas sobre la partitura. Tiene tres posiciones (ver debajo de la tabla). |
 
 Un botón está encendido cuando tiene el punto relleno y el borde de color.
+
+**Barra** cambia de posición cada vez que lo tocas:
+
+| Punto del botón | Qué se ve |
+|---|---|
+| Relleno | La línea que avanza de figura en figura y el fondo sombreado del compás que suena. |
+| Medio relleno | Solo el fondo sombreado del compás. |
+| Vacío | Nada. |
+
+Vale para todos los modos. La **Corrección** y la **Espera** funcionan igual en cualquiera de las tres posiciones.
 
 El botón de las dos flechas (abajo a la derecha) es el **modo atril**: oculta casi todos los controles para dejar más sitio a la partitura.
 
