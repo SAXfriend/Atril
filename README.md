@@ -2,46 +2,52 @@
 
 [English](README.en.md) · **Español**
 
-Lector de partituras para tablet pensado para estudiar: muestra la partitura, marca los tiempos con una barra que avanza sobre ella, lleva metrónomo y puede escuchar el instrumento para avanzar cuando suena la nota escrita.
+Atril es una app gratuita para **estudiar con el instrumento delante**. Pone la partitura en la tablet, marca por dónde vas, lleva el metrónomo y, si quieres, te escucha por el micrófono: espera a que des cada nota, o te señala después qué has tocado bien y qué no.
+
+Está pensada para **estudiantes** de saxofón, clarinete, trompeta y flauta, y para sus profesores.
 
 **Abrir la app: https://saxfriend.github.io/Atril/**
 
-> **App en desarrollo.** Funciona y se puede usar, pero está sin terminar: irá cambiando, pueden aparecer fallos y algunas funciones están todavía en pruebas.
->
-> Está probada con **saxofón alto**, en una tablet Android con Chrome. Desde diciembre de 2026 se puede elegir también saxofón soprano y tenor, clarinete en Si♭, trompeta en Si♭ y flauta; estos están recién añadidos y pendientes de probar con el instrumento real. Si tocas uno de ellos, cuenta cómo te va en [Issues](https://github.com/SAXfriend/Atril/issues).
+No hay que registrarse ni pagar. Funciona en el navegador, se instala en la tablet y a partir de ahí va sin conexión.
 
-## Idioma
+![La app repitiendo un pasaje en bucle, con las marcas de la corrección bajo las notas](docs/captura-es.png)
 
-La app está en **español** e **inglés**. Arranca en el idioma del dispositivo (en inglés si el dispositivo está en un idioma distinto de estos dos). Para cambiarlo, abre la biblioteca (botón de las tres rayas, arriba a la izquierda) y elígelo en **Idioma · Language**. La app recuerda la elección.
+*Un pasaje en bucle con la Corrección encendida: los corchetes marcan el pasaje y bajo cada nota queda cómo sonó.*
 
-## Novedades
-
-- **Diciembre de 2026 · Varias voces.** La app abre un MusicXML con todas las voces de una obra (cuarteto, dúo con piano, partitura general). Eliges la voz que estudias, se dibuja solo esa, y el botón **Otras voces** hace sonar las demás mientras tocas.
-- **Diciembre de 2026 · Pantalla siempre encendida.** La pantalla ya no se apaga mientras la app está abierta, tanto si está sonando como si solo estás leyendo la partitura.
-- **Diciembre de 2026 · Barra con tres posiciones.** El botón **Barra** permite ver la línea y el fondo del compás, solo el fondo del compás, o nada.
-- **Diciembre de 2026 · Bucle.** Botón nuevo **Bucle**: repite un pasaje entre dos compases y, si quieres, sube el tempo en cada vuelta. Con **Corrección** encendida solo lo sube cuando la vuelta ha salido bien según el nivel elegido.
-- **Diciembre de 2026 · Inglés.** La app y esta documentación están también en inglés ([README.en.md](README.en.md)). El idioma se elige en la biblioteca.
-- **Diciembre de 2026 · Afinador para tocar (app aparte).** Afinador ligero para el móvil que se deja al lado mientras tocas: de un vistazo dice si cada nota sale afinada, alta o baja, y tiene un dial para afinar. Está en https://saxfriend.github.io/Atril/afinador/ y se explica en [afinador/README.md](afinador/README.md). Prototipo en pruebas.
-- **Diciembre de 2026 · Niveles de corrección.** La Corrección tiene cinco niveles, de Iniciación a Exigente, que fijan cuánto adelanto o retraso se admite en las entradas y desde qué desvío se avisa de la afinación. Las marcas se conservan en pantalla al parar.
-- **Diciembre de 2026 · Corrección.** Botón nuevo **Corrección**: la app te escucha mientras tocas con el metrónomo y marca bajo cada nota si sonó bien, si sonó otra, si no sonó, si entraste antes o tarde y cómo ibas de afinación en las notas largas. Recién añadida y pendiente de probar con instrumento real.
-- **Diciembre de 2026 · Más instrumentos y MusicXML comprimido.** Selector de instrumento en la biblioteca (saxofón soprano, alto y tenor, clarinete en Si♭, trompeta en Si♭ y flauta) y lectura de archivos `.mxl`.
-- **Diciembre de 2026 · Saltos.** La app sigue D.C., D.S., coda y Fine.
+> **Versión 1.0 · diciembre de 2026.** Se ha probado con **saxofón alto** en una tablet Android con Chrome. Los demás instrumentos (saxofón soprano y tenor, clarinete en Si♭, trompeta en Si♭ y flauta) están incluidos, pero falta probarlos con el instrumento real. Si tocas uno de ellos, tu prueba es la ayuda que más falta hace: mira [Ayuda a probarla](#ayuda-a-probarla).
 
 ## Qué hace
 
-- **Lee MusicXML**, también comprimido (`.mxl`), y dibuja la partitura adaptada al ancho de la pantalla, con zoom.
-- **Muestra PDF** como un lector normal, con pase de página tocando la pantalla o con un pedal Bluetooth.
-- **Barra de tiempos**: una barra recorre la partitura de figura en figura y pasa de sistema y de página sola.
-- **Metrónomo**: clic de negra con acento en el primer tiempo, clic de ritmo en cada entrada de nota y compás de entrada antes de empezar.
-- **Melodía**: puede tocar la parte para oír cómo suena, ya transportada a la altura real de tu instrumento.
-- **Varias voces**: con una partitura que trae todas las voces, eliges la tuya y oyes las demás mientras tocas.
-- **Varios instrumentos**: eliges el tuyo y la app oye y hace sonar las notas a su altura real.
-- **Modo espera**: escucha el instrumento por el micrófono y la barra solo avanza cuando tocas la nota escrita. Indica qué nota espera, cuál oye y cómo va de afinación.
-- **Corrección**: te escucha mientras tocas a tempo y marca sobre la partitura lo que has tocado de verdad.
-- **Bucle**: repite un pasaje entre dos compases y sube el tempo poco a poco.
+**Leer la partitura**
+
+- **Lee MusicXML**, también comprimido (`.mxl`), y dibuja la partitura al ancho de la pantalla, con zoom. Es el formato que exportan Dorico, MuseScore, Sibelius y Finale.
+- **Muestra PDF** como un lector normal.
+- **Varias voces**: abre la partitura con todas las voces, eliges la tuya y solo se dibuja esa.
 - **Sigue la forma de la obra**: repeticiones, casillas de 1ª y 2ª vez, D.C., D.S., coda y Fine.
-- **Pantalla siempre encendida**: mientras la app está abierta, la tablet no apaga la pantalla.
-- **Biblioteca**: guarda tus partituras en el dispositivo y funciona sin conexión una vez instalada.
+- **Pasa de página sola** mientras suena; también tocando la pantalla o con un pedal Bluetooth.
+
+**Estudiar a tempo**
+
+- **Metrónomo** con acento en el primer tiempo, clic de ritmo en cada nota escrita y compás de entrada.
+- **Barra de tiempos**: una línea recorre la partitura de figura en figura. Se puede dejar solo el compás sombreado, o nada.
+- **Melodía**: la app toca tu parte para que oigas cómo suena, a la altura real de tu instrumento.
+- **Otras voces**: suenan las demás voces de la obra mientras tú tocas la tuya.
+- **Bucle**: repite un pasaje entre dos compases y sube el tempo poco a poco.
+
+**Estudiar con el micrófono**
+
+- **Espera**: la barra no avanza hasta que tocas la nota escrita. Dice qué nota espera, cuál oye y cómo va de afinación.
+- **Corrección**: tocas a tempo y la app marca bajo cada nota si sonó bien, si sonó otra, si no sonó, si entraste antes o tarde y la afinación de las notas largas.
+- **Cinco niveles de corrección**, de Iniciación a Exigente.
+- **Bucle con corrección**: el tempo solo sube cuando la vuelta te ha salido bien.
+
+**Lo demás**
+
+- **Instrumentos**: saxofón soprano, alto y tenor, clarinete en Si♭, trompeta en Si♭ y flauta.
+- **Idiomas**: español e inglés.
+- **Biblioteca** de partituras guardada en el dispositivo, **sin conexión** una vez instalada.
+- **Pantalla siempre encendida** mientras la app está abierta.
+- **Privada**: ni las partituras ni el sonido del micrófono salen de tu dispositivo.
 
 ## Instalar en la tablet
 
@@ -51,7 +57,13 @@ La app está en **español** e **inglés**. Arranca en el idioma del dispositivo
 
 También se puede usar en un ordenador, abriendo la misma dirección en el navegador.
 
-## Uso rápido
+## Idioma
+
+La app está en **español** e **inglés**. Arranca en el idioma del dispositivo (en inglés si el dispositivo está en un idioma distinto de estos dos). Para cambiarlo, abre la biblioteca (botón de las tres rayas, arriba a la izquierda) y elígelo en **Idioma · Language**. La app recuerda la elección.
+
+## Cómo se usa
+
+### Primeros pasos
 
 1. **Elige tu instrumento.** Toca el botón de las tres rayas (arriba a la izquierda) para abrir la biblioteca y selecciónalo en **Instrumento**. Solo hay que hacerlo una vez: la app lo recuerda.
 2. **Añade una partitura.** En la misma biblioteca, pulsa **Añadir partituras**. Elige el archivo MusicXML, el PDF o los dos a la vez; si los eliges juntos quedan unidos en una sola partitura.
@@ -224,30 +236,41 @@ Cómo se comporta:
 - La voz que se estudia es de una sola línea: el modo espera y la corrección reconocen una nota cada vez, no acordes. Las otras voces sí pueden llevar acordes.
 - Todas las otras voces suenan al mismo volumen y con el mismo timbre; no se pueden apagar una a una.
 - Instrumentos disponibles: saxofón soprano, alto y tenor, clarinete en Si♭, trompeta en Si♭ y flauta. Los instrumentos graves (saxofón barítono, trombón, bajo…) todavía no están.
-- Si el MusicXML tiene varias partes, se usa la primera.
 - Los cambios de tempo dentro de la obra no se siguen: el tempo es el que marques tú. Si el archivo no trae tempo, arranca a 100 negras por minuto.
 - El modo espera no sigue al músico a tempo: si fallas una nota, la barra se queda en ella hasta que la das.
 - La corrección valora nota y entrada, no la duración exacta de cada nota ni las articulaciones o los matices.
-- El modo espera está en pruebas con instrumento real; puede necesitar ajustes según el micrófono y el ruido de la sala.
+- La escucha por el micrófono (Espera y Corrección) depende del micrófono de la tablet y del ruido de la sala; con mucho ruido o con otros instrumentos sonando cerca puede fallar.
+- Solo el saxofón alto está probado con instrumento real.
 - La biblioteca se guarda en el navegador de cada dispositivo. No se sincroniza entre dispositivos y se pierde si se borran los datos del navegador, así que conserva tus archivos originales.
 
 ## Privacidad
 
 Las partituras que añades se quedan en tu dispositivo. La app no tiene servidor propio, no pide registro y no envía partituras ni sonido a ningún sitio.
 
-## Dudas, fallos y sugerencias
+## Ayuda a probarla
 
-Todo se habla aquí mismo, en GitHub, en la pestaña **[Issues](https://github.com/SAXfriend/Atril/issues)** de este repositorio. Hace falta una cuenta de GitHub, que es gratuita. Se puede escribir en español o en inglés.
+La app se ha hecho y probado con un saxofón alto. Para saber si sirve igual de bien a otros instrumentos y en otros dispositivos hacen falta más manos. Ayuda mucho que alguien:
+
+- la pruebe con **saxofón soprano o tenor, clarinete, trompeta o flauta**, sobre todo los modos que escuchan (Espera y Corrección);
+- la pruebe en **otra tablet, un iPad o un ordenador**;
+- abra **partituras de otros programas** (MuseScore, Sibelius, Finale) o con varias voces;
+- diga si las explicaciones se entienden, en español o en inglés.
+
+Todo se habla en GitHub, en la pestaña **[Issues](https://github.com/SAXfriend/Atril/issues)** de este repositorio. Hace falta una cuenta de GitHub, que es gratuita. Se puede escribir en español o en inglés.
 
 1. Entra en [Issues](https://github.com/SAXfriend/Atril/issues) y pulsa **New issue**.
-2. Pon un título corto y cuenta qué pasa o qué propones.
-3. Si es un fallo, ayuda mucho indicar el dispositivo y navegador, qué partitura era (y adjuntarla si puedes), qué botones tenías encendidos y qué esperabas que ocurriera.
+2. Pon un título corto y cuenta qué has probado y qué ha pasado, haya ido bien o mal.
+3. Indica el instrumento, el dispositivo y el navegador. Si es un fallo, di qué partitura era (y adjúntala si puedes), qué botones tenías encendidos y qué esperabas que ocurriera.
 
-Antes de abrir uno nuevo, mira si alguien ya ha escrito sobre lo mismo y añade ahí tu comentario.
+Antes de abrir uno nuevo, mira si alguien ya ha escrito sobre lo mismo y añade ahí tu comentario. Las dudas y las sugerencias van al mismo sitio.
 
 ## Invitar a un café
 
 La app es gratuita. Si te resulta útil y quieres apoyar su desarrollo, puedes invitarme a un café en [Ko-fi](https://ko-fi.com/saxlover). ☕
+
+## Afinador para tocar (app aparte)
+
+Hay una segunda app, más pequeña, para el móvil: un afinador que se deja al lado mientras tocas y dice de un vistazo si cada nota sale afinada, alta o baja. Está en https://saxfriend.github.io/Atril/afinador/ y se explica en [afinador/README.md](afinador/README.md). Es un prototipo en pruebas y por ahora solo está en español.
 
 ## Cómo está hecha
 
@@ -273,3 +296,20 @@ Si quieres proponer una mejora, cuéntala en [Issues](https://github.com/SAXfrie
 - [PDF.js](https://github.com/mozilla/pdf.js), de Mozilla, muestra los PDF.
 
 Cada una se distribuye con su propia licencia, incluida en la carpeta `lib/`.
+
+## Historial
+
+**Versión 1.0 · diciembre de 2026**
+
+- Varias voces: elegir la que se estudia y oír las demás.
+- Pantalla siempre encendida.
+- Barra con tres posiciones.
+- Bucle de pasaje con subida de tempo.
+- Español e inglés.
+- Corrección, con cinco niveles.
+- Más instrumentos y MusicXML comprimido (`.mxl`).
+- Saltos D.C., D.S., coda y Fine.
+
+**Noviembre de 2026**
+
+- Primera versión: partitura, barra de tiempos, metrónomo, melodía, PDF y modo espera.

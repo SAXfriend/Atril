@@ -2,46 +2,52 @@
 
 **English** · [Español](README.md)
 
-*Atril* is Spanish for *music stand*. It is a sheet music reader for tablets, made for practising: it shows the score, marks the beats with a cursor that moves across it, has a metronome, and can listen to your instrument and move on when you play the written note.
+*Atril* is Spanish for *music stand*. It is a free app for **practising with your instrument in your hands**. It puts the score on your tablet, shows where you are, keeps the metronome going and, if you want, listens to you through the microphone: it waits until you play each note, or shows you afterwards what you played right and what you did not.
+
+It is made for **students** of saxophone, clarinet, trumpet and flute, and for their teachers.
 
 **Open the app: https://saxfriend.github.io/Atril/**
 
-> **Work in progress.** The app works and can be used, but it is not finished: it will keep changing, bugs may appear and some features are still being tested.
->
-> It has been tested with the **alto saxophone**, on an Android tablet with Chrome. Since December 2026 you can also choose soprano and tenor saxophone, B♭ clarinet, B♭ trumpet and flute; these are newly added and have not yet been tested with the real instrument. If you play one of them, tell us how it goes in [Issues](https://github.com/SAXfriend/Atril/issues).
+No sign-up, no payment. It runs in the browser, can be installed on the tablet, and from then on works offline.
 
-## Language
+![The app looping a passage, with the check marks under the notes](docs/captura-en.png)
 
-The app is available in **English** and **Spanish**. It starts in your device's language (English if your device is in a language other than these two). To change it, open the library (the three-line button, top left) and pick it under **Language · Idioma**. The app remembers your choice.
+*A passage on loop with Check turned on: the brackets mark the passage, and under each note you can see how it sounded.*
 
-## What's new
-
-- **December 2026 · Several parts.** The app opens a MusicXML with all the parts of a piece (quartet, duo with piano, full score). You choose the part you are studying, only that one is drawn, and the **Other parts** button plays the rest while you play.
-- **December 2026 · Screen always on.** The screen no longer turns off while the app is open, whether it is playing or you are just reading the score.
-- **December 2026 · Cursor with three positions.** The **Cursor** button lets you see the line and the bar background, only the bar background, or nothing.
-- **December 2026 · Loop.** New **Loop** button: it repeats a passage between two bars and, if you want, raises the tempo on every lap. With **Check** on, it only raises it when the lap went well at the chosen level.
-- **December 2026 · English.** The app and this documentation are available in English. The language is chosen in the library.
-- **December 2026 · Tuner for playing (separate app).** A light tuner for your phone to keep beside you while you play: at a glance it tells you whether each note is in tune, sharp or flat, and it has a dial for tuning up. It is at https://saxfriend.github.io/Atril/afinador/ (for now in Spanish only). Prototype, being tested.
-- **December 2026 · Check levels.** **Check** has five levels, from Beginner to Demanding, which set how early or late an entry may be and from what deviation tuning is flagged. Marks stay on screen after stopping.
-- **December 2026 · Check.** New **Check** button: the app listens while you play with the metronome and marks under each note whether it was right, a different note, not played, early or late, and how the tuning was on long notes. Newly added, not yet tested with a real instrument.
-- **December 2026 · More instruments and compressed MusicXML.** Instrument selector in the library (soprano, alto and tenor saxophone, B♭ clarinet, B♭ trumpet and flute) and support for `.mxl` files.
-- **December 2026 · Jumps.** The app follows D.C., D.S., coda and Fine.
+> **Version 1.0 · December 2026.** It has been tested with the **alto saxophone** on an Android tablet with Chrome. The other instruments (soprano and tenor saxophone, B♭ clarinet, B♭ trumpet and flute) are included, but have not yet been tested with the real instrument. If you play one of them, testing it is the most useful help you can give: see [Help test it](#help-test-it).
 
 ## What it does
 
-- **Reads MusicXML**, including compressed (`.mxl`), and draws the score to fit the screen width, with zoom.
-- **Shows PDFs** like a normal reader, turning pages by tapping the screen or with a Bluetooth pedal.
-- **Cursor**: a bar moves across the score note by note and turns systems and pages on its own.
-- **Metronome**: a click on each beat with an accent on the first, a rhythm click on every note entry, and a count-in bar before starting.
-- **Melody**: it can play the part so you can hear how it sounds, already transposed to your instrument's real pitch.
-- **Several parts**: with a score that has all the parts, you choose yours and hear the others while you play.
-- **Several instruments**: choose yours and the app hears and plays the notes at their real (concert) pitch.
-- **Wait mode**: it listens to your instrument through the microphone and the cursor only moves on when you play the written note. It shows which note it expects, which one it hears and how far in tune it is.
-- **Check**: it listens while you play in time and marks on the score what you actually played.
-- **Loop**: repeats a passage between two bars and raises the tempo little by little.
+**Reading the score**
+
+- **Reads MusicXML**, including compressed files (`.mxl`), and draws the score to fit the width of the screen, with zoom. This is the format exported by Dorico, MuseScore, Sibelius and Finale.
+- **Shows PDFs** like a normal reader.
+- **Several parts**: open the score with all the parts, choose yours, and only that one is drawn.
 - **Follows the form of the piece**: repeats, 1st and 2nd endings, D.C., D.S., coda and Fine.
-- **Screen always on**: while the app is open, the tablet does not turn the screen off.
-- **Library**: keeps your scores on the device and works offline once installed.
+- **Turns pages by itself** while playing; also by tapping the screen or with a Bluetooth pedal.
+
+**Practising in time**
+
+- **Metronome** with an accent on the first beat, a rhythm click on every written note, and a count-in bar.
+- **Cursor**: a line moves across the score note by note. You can keep just the shaded bar, or nothing.
+- **Melody**: the app plays your part so you can hear how it goes, at the real pitch of your instrument.
+- **Other parts**: the rest of the parts sound while you play yours.
+- **Loop**: repeats a passage between two bars and raises the tempo little by little.
+
+**Practising with the microphone**
+
+- **Wait**: the cursor does not move on until you play the written note. It shows which note it expects, which one it hears, and how in tune it is.
+- **Check**: you play in time and the app marks under each note whether it was right, whether a different note sounded, whether nothing sounded, whether you came in early or late, and the tuning of long notes.
+- **Five check levels**, from Beginner to Demanding.
+- **Loop with Check**: the tempo only goes up when the lap went well.
+
+**Everything else**
+
+- **Instruments**: soprano, alto and tenor saxophone, B♭ clarinet, B♭ trumpet and flute.
+- **Languages**: English and Spanish.
+- **Library** of scores saved on the device, working **offline** once installed.
+- **Screen always on** while the app is open.
+- **Private**: neither your scores nor the microphone sound ever leave your device.
 
 ## Install on the tablet
 
@@ -51,7 +57,13 @@ The app is available in **English** and **Spanish**. It starts in your device's 
 
 It can also be used on a computer, by opening the same address in the browser.
 
-## Quick start
+## Language
+
+The app is available in **English** and **Spanish**. It starts in your device's language (English if your device is in a language other than these two). To change it, open the library (the three-line button, top left) and pick it under **Language · Idioma**. The app remembers your choice.
+
+## How to use it
+
+### First steps
 
 1. **Choose your instrument.** Tap the three-line button (top left) to open the library and select it under **Instrument**. You only need to do this once: the app remembers it.
 2. **Add a score.** In the same library, tap **Add scores**. Choose the MusicXML file, the PDF, or both at once; if you choose them together they are joined into a single score.
@@ -224,30 +236,41 @@ How it behaves:
 - The part you study is a single line: wait mode and check recognise one note at a time, not chords. The other parts can have chords.
 - All the other parts sound at the same volume and with the same sound; they cannot be turned off one by one.
 - Available instruments: soprano, alto and tenor saxophone, B♭ clarinet, B♭ trumpet and flute. Low instruments (baritone saxophone, trombone, bass…) are not available yet.
-- If the MusicXML has several parts, the first one is used.
 - Tempo changes within the piece are not followed: the tempo is the one you set. If the file has no tempo, it starts at 100 quarter notes per minute.
 - Wait mode does not follow the musician in time: if you miss a note, the cursor stays on it until you play it.
 - **Check** assesses the note and its entry, not the exact length of each note, nor articulation or dynamics.
-- Wait mode is being tested with real instruments; it may need adjusting depending on the microphone and the noise in the room.
+- Listening through the microphone (Wait and Check) depends on the tablet's microphone and on the noise in the room; with a lot of noise, or with other instruments playing nearby, it can fail.
+- Only the alto saxophone has been tested with the real instrument.
 - The library is saved in the browser on each device. It is not synced between devices and is lost if the browser data is cleared, so keep your original files.
 
 ## Privacy
 
 The scores you add stay on your device. The app has no server of its own, needs no sign-up, and does not send scores or sound anywhere.
 
-## Questions, bugs and suggestions
+## Help test it
 
-Everything is discussed here on GitHub, in the **[Issues](https://github.com/SAXfriend/Atril/issues)** tab of this repository. You need a GitHub account, which is free. You can write in English or Spanish.
+The app was built and tested with an alto saxophone. To find out whether it works just as well for other instruments and on other devices, more hands are needed. It helps a lot if someone:
+
+- tries it with a **soprano or tenor saxophone, clarinet, trumpet or flute**, especially the modes that listen (Wait and Check);
+- tries it on **another tablet, an iPad or a computer**;
+- opens **scores from other programs** (MuseScore, Sibelius, Finale), or scores with several parts;
+- says whether the explanations are clear, in English or in Spanish.
+
+Everything is discussed on GitHub, in the **[Issues](https://github.com/SAXfriend/Atril/issues)** tab of this repository. You need a GitHub account, which is free. You can write in English or Spanish.
 
 1. Go to [Issues](https://github.com/SAXfriend/Atril/issues) and click **New issue**.
-2. Give it a short title and explain what happens or what you suggest.
-3. If it is a bug, it helps a lot to say which device and browser you use, which score it was (and attach it if you can), which buttons were on, and what you expected to happen.
+2. Give it a short title and say what you tried and what happened, whether it went well or badly.
+3. Say which instrument, device and browser you used. If it is a bug, say which score it was (and attach it if you can), which buttons were on, and what you expected to happen.
 
-Before opening a new one, check whether someone has already written about the same thing and add your comment there.
+Before opening a new one, check whether someone has already written about the same thing and add your comment there. Questions and suggestions go in the same place.
 
 ## Buy me a coffee
 
 The app is free. If you find it useful and want to support its development, you can buy me a coffee on [Ko-fi](https://ko-fi.com/saxlover). ☕
+
+## Tuner for playing (separate app)
+
+There is a second, smaller app for the phone: a tuner you leave next to you while you play, which shows at a glance whether each note is in tune, sharp or flat. It is at https://saxfriend.github.io/Atril/afinador/ and is explained in [afinador/README.md](afinador/README.md). It is a prototype under test and, for now, in Spanish only.
 
 ## How it is built
 
@@ -279,3 +302,20 @@ To ask for permission, or to suggest an improvement, open an issue in [Issues](h
 - [PDF.js](https://github.com/mozilla/pdf.js), by Mozilla, displays the PDFs.
 
 Each is distributed under its own licence, included in the `lib/` folder.
+
+## History
+
+**Version 1.0 · December 2026**
+
+- Several parts: choose the one you study and hear the others.
+- Screen always on.
+- Cursor with three positions.
+- Passage loop with tempo increase.
+- English and Spanish.
+- Check, with five levels.
+- More instruments and compressed MusicXML (`.mxl`).
+- D.C., D.S., coda and Fine jumps.
+
+**November 2026**
+
+- First version: score, cursor, metronome, melody, PDF and wait mode.
