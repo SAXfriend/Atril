@@ -155,6 +155,7 @@ body.atril #top,body.atril .chips,body.atril #tap,body.atril #rng,body.atril #lo
   <header id="top">
     <button class="ib" id="btnLib" data-i18n-aria="top.lib" aria-label="Abrir la biblioteca"><svg viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h16"/></svg></button>
     <div class="ttl"><b id="ttl"></b><span id="sub"></span></div>
+    <select class="sq" id="voz" data-i18n-aria="top.part" aria-label="Voz que se estudia" hidden></select>
     <select class="sq" id="goto" data-i18n-aria="top.goto" aria-label="Ir a una sección"></select>
     <div class="seg" role="group" data-i18n-aria="top.view" aria-label="Vista">
       <button id="vScore" aria-pressed="true" data-i18n="top.score">Partitura</button>
@@ -203,6 +204,7 @@ body.atril #top,body.atril .chips,body.atril #tap,body.atril #rng,body.atril #lo
         <button class="chip" id="oNegra" aria-pressed="true" data-i18n="opt.negra">Negra</button>
         <button class="chip" id="oRitmo" aria-pressed="false" data-i18n="opt.ritmo">Ritmo</button>
         <button class="chip" id="oMelodia" aria-pressed="false" data-i18n="opt.melodia">Melodía</button>
+        <button class="chip" id="oVoces" aria-pressed="true" data-i18n="opt.voces" hidden>Otras voces</button>
         <button class="chip" id="oEspera" aria-pressed="false" data-i18n="opt.espera">Espera</button>
         <button class="chip" id="oCorr" aria-pressed="false" data-i18n="opt.corr">Corrección</button>
         <button class="chip" id="oBucle" aria-pressed="false" data-i18n="opt.bucle">Bucle</button>
@@ -251,7 +253,7 @@ const stage = $('stage'), scoreView = $('scoreView'), pdfView = $('pdfView'), ov
 const S = {
   entry: null, score: null, tl: null, view: 'score', q: 0, bpm: 100, playing: false,
   zoom: 1, pdf: null, pdfMode: 'page', geomScore: null, geomPdf: null, scoreDirty: false, pdfDirty: false,
-  opts: { negra: true, ritmo: false, melodia: false, entrada: true, barra: 2, espera: false, corr: false }, meter: 4
+  opts: { negra: true, ritmo: false, melodia: false, voces: true, entrada: true, barra: 2, espera: false, corr: false }, meter: 4
 };
 const store = {
   get(k, d){ try { const v = localStorage.getItem('atril.' + k); return v === null ? d : JSON.parse(v); } catch(e){ return d; } },
@@ -381,10 +383,10 @@ async function openEntry(e){
   $('empty').hidden = true;
   $('ttl').textContent = e.title || t('lib.untitled');
   if (e.xml) {
-    try { S.score = Motor.parseScore(e.xml); S.tl = Motor.buildTimeline(S.score); }
+    try { loadPart(e, store.get('part.' + e.id, null)); }
     catch(err) { toast(err.message); }
   }
-  $('sub').textContent = [e.composer, S.score && S.score.partName].filter(Boolean).join(' · ');
+  partUI();
   if (e.pdf) {
     try {
       pdfjsLib.GlobalWorkerOptions.workerSrc = 'lib/pdf.worker.min.js';
@@ -397,12 +399,44 @@ async function openEntry(e){
   buildGoto();
   $('meter').hidden = !!S.score;
   for (const id of ['oRitmo', 'oMelodia', 'oBarra', 'oEntrada', 'oEspera', 'oCorr', 'oBucle']) $(id).hidden = !S.score;
+  partUI();
   loopLoad();
   let v = store.get('view', 'score');
   if (v === 'score' && !S.score) v = 'pdf';
   if (v === 'pdf' && !S.pdf) v = 'score';
   await setView(v);
   buildDots(); draw(true);
+  checkInstr();
+}
+// Lee la voz elegida de la partitura. Sin elección guardada, propone la primera escrita para el
+// instrumento elegido (misma afinación) y, si no la hay, la primera del archivo.
+function loadPart(e, idx){
+  let sc = Motor.parseScore(e.xml, idx === null ? 0 : idx);
+  if (idx === null && sc.parts.length > 1) {
+    const same = (p, mod) => p.transposeGiven && (mod ? (((p.transpose - S.instr.tr) % 12) + 12) % 12 === 0 : p.transpose === S.instr.tr);
+    let k = sc.parts.findIndex(p => same(p, false)); if (k < 0) k = sc.parts.findIndex(p => same(p, true));
+    if (k > 0) sc = Motor.parseScore(e.xml, k);
+  }
+  S.score = sc; S.tl = Motor.buildTimeline(sc);
+}
+// Desplegable de voces (solo si el archivo trae más de una) y botón «Otras voces»
+function partUI(){
+  const sc = S.score, sel = $('voz'), many = !!(sc && sc.parts.length > 1);
+  $('sub').textContent = [S.entry && S.entry.composer, sc && sc.partName].filter(Boolean).join(' · ');
+  sel.textContent = '';
+  if (many) sc.parts.forEach((p, i) => { const o = document.createElement('option'); o.value = i; o.textContent = (i + 1) + ' · ' + p.name; sel.append(o); });
+  sel.hidden = !many; if (many) sel.value = sc.part;
+  $('oVoces').hidden = !many;
+}
+async function setPart(i){
+  if (!S.entry || !S.score || i === S.score.part) return;
+  stop();
+  try { loadPart(S.entry, i); } catch(err) { toast(err.message); return; }
+  store.set('part.' + S.entry.id, i);
+  S.q = 0; S.geomScore = null; S.scoreDirty = true; H.res = {}; clearMarks();
+  partUI(); buildGoto(); loopLoad();
+  await renderScore();
+  buildDots(); lastK = -1; draw(true);
   checkInstr();
 }
 // Desplegable «Ir a…» con los rótulos de la partitura
@@ -438,6 +472,9 @@ async function renderScore(){
       drawPartNames: false, drawMeasureNumbers: true, followCursor: false
     });
     if (osmd.__entry !== S.entry.id) { await osmd.load(S.entry.xml); osmd.__entry = S.entry.id; }
+    // Con varias voces en el archivo, solo se dibuja la que se estudia
+    const ins = osmd.sheet.Instruments;
+    if (ins.length > 1 && ins.length === S.score.parts.length) ins.forEach((it, i) => { it.Visible = i === S.score.part; });
     osmd.zoom = S.zoom; osmd.render();
     computeScoreGeom();
   } catch(err) { S.geomScore = null; toast(t('msg.drawFail', { err: err.message || err })); }
@@ -448,7 +485,7 @@ function computeScoreGeom(){
   const ml = osmd.GraphicSheet.MeasureList, U = 10 * osmd.zoom, G = [], n = S.score.measures.length;
   let prev = { x: 0, y: 0, w: 0, h: 4 * U, anchors: [] };
   for (let i = 0; i < n; i++) {
-    const m = ml[i] && ml[i][0];
+    const m = ml[i] && ml[i].find(x => x && x.PositionAndShape && x.ParentStaffLine);
     if (m && m.PositionAndShape && m.ParentStaffLine) {
       const p = m.PositionAndShape, sl = m.ParentStaffLine;
       const box = { x: p.AbsolutePosition.x * U, y: sl.PositionAndShape.AbsolutePosition.y * U, w: p.Size.width * U, h: (sl.StaffHeight || 4) * U, anchors: [] };
@@ -603,7 +640,7 @@ function seekMeasure(mi){
 }
 
 /* ---------- Sonido y reproducción ---------- */
-let ctx = null, master = null, timer = 0, raf = 0, anchorT = 0, anchorQ = 0, startQ = 0, leadQ = 0, iB = 0, iO = 0, iN = 0, countIn = [], freeJ = 0, wake = null;
+let ctx = null, master = null, timer = 0, raf = 0, anchorT = 0, anchorQ = 0, startQ = 0, leadQ = 0, iB = 0, iO = 0, iN = 0, iV = [], countIn = [], freeJ = 0, wake = null;
 const qNow = () => anchorQ + (ctx.currentTime - anchorT) * S.bpm / 60;
 const tOf = q => anchorT + (q - anchorQ) * 60 / S.bpm;
 function click(t, accent){
@@ -618,11 +655,13 @@ function tic(t){
   g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(0.16, t + 0.002); g.gain.exponentialRampToValueAtTime(0.0001, t + 0.03);
   o.connect(g).connect(master); o.start(t); o.stop(t + 0.04);
 }
-function tone(t, d, midi){
+// vol y type: las otras voces suenan más suaves y con otro timbre que la melodía propia
+function tone(t, d, midi, vol, type){
+  vol = vol || 0.2;
   const f = 440 * Math.pow(2, (midi - 69) / 12), o = ctx.createOscillator(), lp = ctx.createBiquadFilter(), g = ctx.createGain();
-  o.type = 'sawtooth'; o.frequency.value = f; lp.type = 'lowpass'; lp.frequency.value = Math.min(6000, f * 5); lp.Q.value = 0.6;
+  o.type = type || 'sawtooth'; o.frequency.value = f; lp.type = 'lowpass'; lp.frequency.value = Math.min(6000, f * 5); lp.Q.value = 0.6;
   const end = t + Math.max(0.06, d - 0.03);
-  g.gain.setValueAtTime(0.0001, t); g.gain.linearRampToValueAtTime(0.2, t + 0.02); g.gain.setValueAtTime(0.2, end - 0.03); g.gain.linearRampToValueAtTime(0.0001, end);
+  g.gain.setValueAtTime(0.0001, t); g.gain.linearRampToValueAtTime(vol, t + 0.02); g.gain.setValueAtTime(vol, end - 0.03); g.gain.linearRampToValueAtTime(0.0001, end);
   o.connect(lp).connect(g).connect(master); o.start(t); o.stop(end + 0.02);
 }
 function schedule(){
@@ -636,6 +675,13 @@ function schedule(){
   while (iB < tl.beats.length && tl.beats[iB].q < lim && tOf(tl.beats[iB].q) < horizon) { if (S.opts.negra) click(tOf(tl.beats[iB].q), tl.beats[iB].accent); iB++; }
   while (iO < tl.onsets.length && tl.onsets[iO].q < lim && tOf(tl.onsets[iO].q) < horizon) { if (S.opts.ritmo) tic(tOf(tl.onsets[iO].q)); iO++; }
   while (iN < tl.notes.length && tl.notes[iN].q < lim && tOf(tl.notes[iN].q) < horizon) { const n = tl.notes[iN]; if (S.opts.melodia && !H.on) tone(tOf(n.q), Math.min(n.dur, lim - n.q) * 60 / S.bpm, n.midi + S.instr.tr); iN++; }
+  // Otras voces del archivo
+  const vv = tl.voices || [], vol = 0.26 / Math.sqrt(Math.max(1, vv.length));
+  for (let v = 0; v < vv.length; v++) {
+    const ns = vv[v].notes; let j = iV[v] || 0;
+    while (j < ns.length && ns[j].q < lim && tOf(ns[j].q) < horizon) { if (S.opts.voces) tone(tOf(ns[j].q), Math.min(ns[j].dur, lim - ns[j].q) * 60 / S.bpm, ns[j].midi, vol, 'triangle'); j++; }
+    iV[v] = j;
+  }
   if (LP.on) { if (tOf(LP.qb) < horizon) loopTurn(); }
   else if (qNow() >= tl.total) stop(true);
 }
@@ -644,6 +690,7 @@ function schedule(){
 function prep(q){
   const lt = (arr, x) => { let i = 0; while (i < arr.length && arr[i].q < x - 1e-6) i++; return i; };
   iB = lt(S.tl.beats, q); iO = lt(S.tl.onsets, q); iN = lt(S.tl.notes, q);
+  iV = (S.tl.voices || []).map(v => lt(v.notes, q));
   countIn = [];
   if (!S.opts.entrada) return 0;
   const M = S.score.measures[S.tl.seq[Motor.locate(S.tl, q)].mi], u = Motor.beatUnit(M), n = Math.max(1, Math.round(M.beats * 4 / M.beatType / u));
@@ -1050,7 +1097,7 @@ $('tDown').onclick = () => setBpm(S.bpm - 2); $('tUp').onclick = () => setBpm(S.
 $('rng').oninput = e => setBpm(+e.target.value);
 let taps = [];
 $('tap').onclick = () => { const n = performance.now(); taps = taps.filter(t => n - t < 2500); taps.push(n); if (taps.length >= 3) setBpm(60000 * (taps.length - 1) / (taps[taps.length - 1] - taps[0])); };
-const OPT = { oNegra: 'negra', oRitmo: 'ritmo', oMelodia: 'melodia', oEntrada: 'entrada', oBarra: 'barra', oEspera: 'espera', oCorr: 'corr' };
+const OPT = { oNegra: 'negra', oRitmo: 'ritmo', oMelodia: 'melodia', oVoces: 'voces', oEntrada: 'entrada', oBarra: 'barra', oEspera: 'espera', oCorr: 'corr' };
 for (const id in OPT) {
   const pressed = () => OPT[id] === 'barra' ? ['false', 'mixed', 'true'][S.opts.barra] : S.opts[OPT[id]];
   $(id).setAttribute('aria-pressed', pressed());
@@ -1074,6 +1121,7 @@ $('oBucle').onclick = () => {
   }
   loopUI(); setTimeout(onResize, 50);
 };
+$('voz').onchange = e => setPart(+e.target.value);
 $('lpA').onchange = e => { LP.a = +e.target.value; if (LP.b < LP.a) LP.b = LP.a; loopSet(); };
 $('lpB').onchange = e => { LP.b = +e.target.value; if (LP.b < LP.a) LP.a = LP.b; loopSet(); };
 $('lpInc').onchange = e => { LP.inc = +e.target.value; loopSet(); };

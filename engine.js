@@ -136,20 +136,25 @@
     out.f = sr / t; return out;
   }
 
-  function parseScore(xmlText) {
+  // partIdx = voz que se estudia, cuando el archivo trae varias (por defecto, la primera)
+  function parseScore(xmlText, partIdx) {
     const doc = new DOMParser().parseFromString(xmlText, 'application/xml');
     if (doc.querySelector('parsererror')) throw fail('xmlInvalid', 'El archivo no es un MusicXML válido.');
     const root = doc.documentElement;
     if (root.nodeName !== 'score-partwise') {
       throw fail('notPartwise', 'Este archivo no es un MusicXML «partwise», que es el que exportan Dorico, MuseScore, Sibelius y Finale.');
     }
-    const part = kid(root, 'part');
-    if (!part) throw fail('noPart', 'El MusicXML no contiene ninguna parte.');
+    const partEls = kids(root, 'part');
+    if (!partEls.length) throw fail('noPart', 'El MusicXML no contiene ninguna parte.');
+    const sel = Math.max(0, Math.min(partEls.length - 1, partIdx | 0));
 
     const title = text(kid(root, 'work'), 'work-title') || text(root, 'movement-title') || '';
     let composer = '';
     for (const c of kids(kid(root, 'identification'), 'creator')) if (c.getAttribute('type') === 'composer') composer = c.textContent.trim();
-    const partName = text(kid(kid(root, 'part-list'), 'score-part'), 'part-name');
+    const names = {};
+    for (const sp of kid(root, 'part-list') ? kid(root, 'part-list').querySelectorAll('score-part') : []) names[sp.getAttribute('id')] = text(sp, 'part-name').replace(/\s+/g, ' ').trim();
+    const nameOf = (el, i) => names[el.getAttribute('id')] || String(i + 1);
+    const partName = partEls.length > 1 || names[partEls[0].getAttribute('id')] ? nameOf(partEls[sel], sel) : '';
 
     // Maquetación de página (décimas de espacio)
     const pl = kid(kid(root, 'defaults'), 'page-layout');
@@ -158,8 +163,11 @@
       w: num(pl, 'page-width', NaN), h: num(pl, 'page-height', NaN),
       left: num(pm, 'left-margin', 0), top: num(pm, 'top-margin', 0)
     } : null;
-    let haveLayout = !!(page && isFinite(page.w) && isFinite(page.h));
+    // La maquetación impresa solo sirve para casar con el PDF de una particella: con varias voces no se usa
+    const layoutOk = !!(page && isFinite(page.w) && isFinite(page.h)) && partEls.length === 1;
 
+    const readPart = part => {
+    let haveLayout = layoutOk;
     let divisions = 1, beats = 4, beatType = 4, transpose = 0, transposeGiven = false, tempo = null;
     let pageNo = 0, sysX = 0, sysY = 0, curX = 0, lastSysDist = 100, sysShift = 0;
     const measures = [];
@@ -301,8 +309,19 @@
       M.ending = cur;
       if (M.endStop) cur = null;
     }
+    return { measures, transpose, transposeGiven, tempo, haveLayout, pageNo };
+    };
 
-    const nav = resolveNav(measures);
+    const all = partEls.map(readPart), main = all[sel];
+    const { measures, transpose, transposeGiven, haveLayout, pageNo } = main;
+    // El tempo y los saltos (D.C., coda…) a veces solo están escritos en una de las voces
+    let tempo = main.tempo;
+    for (const r of all) if (tempo === null && r.tempo !== null) tempo = r.tempo;
+    const navs = all.map(r => resolveNav(r.measures));
+    const nav = navs[sel].any ? navs[sel] : (navs.find(x => x.any) || navs[sel]);
+    const parts = all.map((r, i) => ({ name: nameOf(partEls[i], i), transpose: r.transpose, transposeGiven: r.transposeGiven }));
+    const others = [];
+    all.forEach((r, i) => { if (i !== sel) others.push({ name: parts[i].name, transpose: r.transpose, measures: r.measures }); });
 
     // Maquetación en fracciones de página
     let layout = null;
@@ -323,7 +342,7 @@
       }
     }
 
-    return { title, composer, partName, measures, nav, transpose, transposeGiven, tempo: tempo && tempo > 0 ? tempo : null, layout };
+    return { title, composer, partName, measures, nav, transpose, transposeGiven, tempo: tempo && tempo > 0 ? tempo : null, layout, part: sel, parts, others };
   }
 
   /* Sitúa cada indicación de salto en su compás. Los saltos (D.C., D.S., al Coda, Fine) se ejecutan
@@ -462,7 +481,22 @@
       }
       t += M.lenQ;
     });
-    return { seq, total: t, beats, onsets, notes };
+    // Las demás voces, desplegadas igual que la que se estudia y ya a su altura real
+    const voices = (score.others || []).map(o => {
+      const out = [], last = {};
+      for (const s of seq) {
+        const M = o.measures[s.mi]; if (!M) continue;
+        for (const ev of M.events) {
+          if (ev.rest) continue;
+          const q = s.start + ev.q, pv = last[ev.midi];
+          if (ev.tieStop && pv && Math.abs(pv.q + pv.dur - q) < 1e-4) pv.dur += ev.dq;
+          else { const nt = { q, dur: ev.dq, midi: ev.midi + o.transpose }; out.push(nt); last[ev.midi] = nt; }
+        }
+      }
+      out.sort((a, b) => a.q - b.q);
+      return { name: o.name, notes: out };
+    });
+    return { seq, total: t, beats, onsets, notes, voices };
   }
 
   // Compás desplegado que contiene el instante q

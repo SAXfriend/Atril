@@ -16,6 +16,7 @@ La app está en **español** e **inglés**. Arranca en el idioma del dispositivo
 
 ## Novedades
 
+- **Diciembre de 2026 · Varias voces.** La app abre un MusicXML con todas las voces de una obra (cuarteto, dúo con piano, partitura general). Eliges la voz que estudias, se dibuja solo esa, y el botón **Otras voces** hace sonar las demás mientras tocas.
 - **Diciembre de 2026 · Pantalla siempre encendida.** La pantalla ya no se apaga mientras la app está abierta, tanto si está sonando como si solo estás leyendo la partitura.
 - **Diciembre de 2026 · Barra con tres posiciones.** El botón **Barra** permite ver la línea y el fondo del compás, solo el fondo del compás, o nada.
 - **Diciembre de 2026 · Bucle.** Botón nuevo **Bucle**: repite un pasaje entre dos compases y, si quieres, sube el tempo en cada vuelta. Con **Corrección** encendida solo lo sube cuando la vuelta ha salido bien según el nivel elegido.
@@ -33,6 +34,7 @@ La app está en **español** e **inglés**. Arranca en el idioma del dispositivo
 - **Barra de tiempos**: una barra recorre la partitura de figura en figura y pasa de sistema y de página sola.
 - **Metrónomo**: clic de negra con acento en el primer tiempo, clic de ritmo en cada entrada de nota y compás de entrada antes de empezar.
 - **Melodía**: puede tocar la parte para oír cómo suena, ya transportada a la altura real de tu instrumento.
+- **Varias voces**: con una partitura que trae todas las voces, eliges la tuya y oyes las demás mientras tocas.
 - **Varios instrumentos**: eliges el tuyo y la app oye y hace sonar las notas a su altura real.
 - **Modo espera**: escucha el instrumento por el micrófono y la barra solo avanza cuando tocas la nota escrita. Indica qué nota espera, cuál oye y cómo va de afinación.
 - **Corrección**: te escucha mientras tocas a tempo y marca sobre la partitura lo que has tocado de verdad.
@@ -65,6 +67,7 @@ También se puede usar en un ordenador, abriendo la misma dirección en el naveg
 | **Negra** | Suena el clic del metrónomo en cada tiempo, con acento en el primero. |
 | **Ritmo** | Suena un clic más agudo cada vez que entra una nota, para oír el ritmo escrito. |
 | **Melodía** | Suena la parte, a la altura real del instrumento elegido. |
+| **Otras voces** | Suenan las demás voces de la partitura. Solo aparece si el archivo trae más de una (ver abajo). |
 | **Espera** | Modo espera: la app escucha el micrófono y no avanza hasta que tocas la nota (ver abajo). |
 | **Corrección** | La app te escucha mientras tocas a tempo y marca cada nota sobre la partitura (ver abajo). |
 | **Bucle** | Repite un pasaje entre dos compases, con subida de tempo opcional (ver abajo). |
@@ -101,6 +104,20 @@ En la biblioteca, el desplegable **Instrumento** indica a la app qué instrument
 - La partitura se lee siempre **tal como está escrita**. El instrumento decide a qué altura suena cada nota escrita, y con eso trabajan la **Melodía** y el **modo espera**.
 - La app no transporta partituras: usa la parte escrita para tu instrumento. Si abres una parte escrita para un instrumento de otra afinación (por ejemplo, una parte de tenor con el alto elegido), la app lo avisa al abrirla.
 - El instrumento elegido vale para todas las partituras y se recuerda de una vez para otra.
+
+### Varias voces
+
+Si el MusicXML trae todas las voces de la obra, no hace falta sacar la particella: se abre el archivo entero y se elige en la app.
+
+- Arriba, junto al título, aparece un desplegable con las voces del archivo (**1 · Soprano Sax**, **2 · Alto Sax**…). La que elijas es **la que se estudia**: es la única que se dibuja, y con ella trabajan la barra, la Melodía, la Espera, la Corrección y el Bucle.
+- Al abrir la partitura por primera vez, la app propone la primera voz escrita para tu instrumento (un saxo alto ve la voz de alto). Puedes cambiarla cuando quieras; la elección se recuerda para cada partitura.
+- El botón **Otras voces** hace sonar las demás, cada una a su altura real, con un timbre más suave que el de la Melodía. Viene encendido. Apágalo para tocar solo con el metrónomo.
+- Las otras voces siguen el tempo que marques y el Bucle. Con **Espera** no suenan, porque ahí no hay tempo.
+- Con **Corrección** sí suenan. Si la tablet las saca por el altavoz, el micrófono también las oye y puede marcar notas que no has tocado: usa auriculares o apaga **Otras voces**.
+- El tempo y las indicaciones de salto (D.C., coda…) se toman de la voz elegida y, si ahí no están escritos, de otra voz del archivo.
+- El desplegable y el botón solo aparecen con archivos de más de una voz. Con una particella, la app se ve igual que siempre.
+- Las otras voces suenan a la altura que indica el propio archivo. Si el archivo no dice en qué tono está escrita cada voz (ocurre con algunas partituras escaneadas), los instrumentos transpositores sonarán fuera de tono.
+- La vista PDF con barra sigue siendo para particellas: con un archivo de varias voces la barra se ve en la vista Partitura.
 
 ### Modo espera
 
@@ -204,7 +221,8 @@ Cómo se comporta:
 ## Limitaciones conocidas
 
 - La pantalla se mantiene encendida mientras la app está abierta y a la vista. Si la tablet tiene activado el ahorro de batería, Android puede impedirlo y apagarla igualmente.
-- Una sola voz: el modo espera reconoce una nota cada vez, no acordes.
+- La voz que se estudia es de una sola línea: el modo espera y la corrección reconocen una nota cada vez, no acordes. Las otras voces sí pueden llevar acordes.
+- Todas las otras voces suenan al mismo volumen y con el mismo timbre; no se pueden apagar una a una.
 - Instrumentos disponibles: saxofón soprano, alto y tenor, clarinete en Si♭, trompeta en Si♭ y flauta. Los instrumentos graves (saxofón barítono, trombón, bajo…) todavía no están.
 - Si el MusicXML tiene varias partes, se usa la primera.
 - Los cambios de tempo dentro de la obra no se siguen: el tempo es el que marques tú. Si el archivo no trae tempo, arranca a 100 negras por minuto.

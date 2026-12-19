@@ -16,6 +16,7 @@ The app is available in **English** and **Spanish**. It starts in your device's 
 
 ## What's new
 
+- **December 2026 · Several parts.** The app opens a MusicXML with all the parts of a piece (quartet, duo with piano, full score). You choose the part you are studying, only that one is drawn, and the **Other parts** button plays the rest while you play.
 - **December 2026 · Screen always on.** The screen no longer turns off while the app is open, whether it is playing or you are just reading the score.
 - **December 2026 · Cursor with three positions.** The **Cursor** button lets you see the line and the bar background, only the bar background, or nothing.
 - **December 2026 · Loop.** New **Loop** button: it repeats a passage between two bars and, if you want, raises the tempo on every lap. With **Check** on, it only raises it when the lap went well at the chosen level.
@@ -33,6 +34,7 @@ The app is available in **English** and **Spanish**. It starts in your device's 
 - **Cursor**: a bar moves across the score note by note and turns systems and pages on its own.
 - **Metronome**: a click on each beat with an accent on the first, a rhythm click on every note entry, and a count-in bar before starting.
 - **Melody**: it can play the part so you can hear how it sounds, already transposed to your instrument's real pitch.
+- **Several parts**: with a score that has all the parts, you choose yours and hear the others while you play.
 - **Several instruments**: choose yours and the app hears and plays the notes at their real (concert) pitch.
 - **Wait mode**: it listens to your instrument through the microphone and the cursor only moves on when you play the written note. It shows which note it expects, which one it hears and how far in tune it is.
 - **Check**: it listens while you play in time and marks on the score what you actually played.
@@ -65,6 +67,7 @@ It can also be used on a computer, by opening the same address in the browser.
 | **Beat** | The metronome clicks on every beat, with an accent on the first. |
 | **Rhythm** | A higher click sounds every time a note starts, so you hear the written rhythm. |
 | **Melody** | The part is played, at the real pitch of the chosen instrument. |
+| **Other parts** | The other parts of the score are played. It only appears if the file has more than one (see below). |
 | **Wait** | Wait mode: the app listens to the microphone and does not move on until you play the note (see below). |
 | **Check** | The app listens while you play in time and marks each note on the score (see below). |
 | **Loop** | Repeats a passage between two bars, optionally raising the tempo (see below). |
@@ -101,6 +104,20 @@ In the library, the **Instrument** list tells the app which instrument you play:
 - The score is always read **as written**. The instrument decides what pitch each written note sounds at, and **Melody** and **wait mode** work with that.
 - The app does not transpose scores: use the part written for your instrument. If you open a part written for an instrument in another key (for example, a tenor part with alto selected), the app warns you when you open it.
 - The chosen instrument applies to all scores and is remembered from one session to the next.
+
+### Several parts
+
+If the MusicXML has all the parts of the piece, there is no need to extract yours: open the whole file and choose in the app.
+
+- At the top, next to the title, a drop-down list shows the parts in the file (**1 · Soprano Sax**, **2 · Alto Sax**…). The one you choose is **the part you study**: it is the only one drawn, and the cursor, Melody, Wait, Check and Loop all work with it.
+- The first time you open the score, the app suggests the first part written for your instrument (an alto sax gets the alto part). You can change it whenever you like; the choice is remembered for each score.
+- The **Other parts** button plays the rest, each at its real pitch, with a softer sound than Melody. It starts turned on. Turn it off to play with the metronome only.
+- The other parts follow the tempo you set and the Loop. They do not sound with **Wait**, because there is no tempo there.
+- They do sound with **Check**. If the tablet plays them through its speaker, the microphone hears them too and may mark notes you did not play: use headphones or turn **Other parts** off.
+- The tempo and the jump markings (D.C., coda…) are taken from the chosen part and, if they are not written there, from another part in the file.
+- The list and the button only appear with files that have more than one part. With a single part, the app looks the same as always.
+- The other parts sound at the pitch the file itself states. If the file does not say what key each part is written in (this happens with some scanned scores), transposing instruments will sound out of tune.
+- The PDF view with a cursor is still meant for single parts: with a multi-part file, the cursor is shown in the Score view.
 
 ### Wait mode
 
@@ -204,7 +221,8 @@ How it behaves:
 ## Known limitations
 
 - The screen stays on while the app is open and visible. If the tablet has battery saver turned on, Android may prevent this and turn it off anyway.
-- One voice only: wait mode recognises one note at a time, not chords.
+- The part you study is a single line: wait mode and check recognise one note at a time, not chords. The other parts can have chords.
+- All the other parts sound at the same volume and with the same sound; they cannot be turned off one by one.
 - Available instruments: soprano, alto and tenor saxophone, B♭ clarinet, B♭ trumpet and flute. Low instruments (baritone saxophone, trombone, bass…) are not available yet.
 - If the MusicXML has several parts, the first one is used.
 - Tempo changes within the piece are not followed: the tempo is the one you set. If the file has no tempo, it starts at 100 quarter notes per minute.
