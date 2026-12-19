@@ -33,7 +33,7 @@
           if (this.pend === r) this.pendN++; else { this.pend = r; this.pendN = 1; }
           if (!this.nota || this.pendN >= CAMBIO) {
             this._cierra();
-            this.nota = { midi: r, t0: t, ult: t, c: [], v: [] };
+            this.nota = { midi: r, t0: t, ult: t, c: [], v: [], suma: 0 };
             this.pend = null; this.pendN = 0;
             this._muestra(m, rms, t);
           }
@@ -48,7 +48,7 @@
       const n = this.nota, c = (m - n.midi) * 100;
       n.ult = t;
       this.suave = this.suave == null ? c : this.suave + SUAVE * (c - this.suave);
-      if (t - n.t0 >= ATAQUE_MS) { n.c.push(c); n.v.push(rms); }
+      if (t - n.t0 >= ATAQUE_MS) { n.c.push(c); n.v.push(rms); n.suma += c; }
     }
 
     _cierra() {
@@ -66,9 +66,14 @@
       return res;
     }
 
-    /* Lo que hay que mostrar: nota sonando, media de la nota recién acabada, o nada */
+    /* Lo que hay que mostrar: nota sonando, media de la nota recién acabada, o nada.
+       En la nota que suena: cents = indicación suavizada; media y k = media y número de análisis
+       desde que se asentó; t0 = inicio de la nota; dur = lo que lleva sonando. */
     estado(t) {
-      if (this.nota) return { modo: 'vivo', midi: this.nota.midi, cents: this.suave, ataque: t - this.nota.t0 < ATAQUE_MS };
+      if (this.nota) {
+        const n = this.nota, k = n.c.length;
+        return { modo: 'vivo', midi: n.midi, cents: this.suave, ataque: t - n.t0 < ATAQUE_MS, media: k ? n.suma / k : null, k, t0: n.t0, dur: t - n.t0 };
+      }
       if (this.eco && t < this.eco.hasta) return { modo: 'eco', midi: this.eco.midi, cents: this.eco.cents };
       return { modo: 'nada' };
     }

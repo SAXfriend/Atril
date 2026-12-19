@@ -12,26 +12,25 @@
 * { box-sizing: border-box; }
 html, body { margin: 0; height: 100%; background: var(--fondo); color: var(--texto); font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; -webkit-tap-highlight-color: transparent; user-select: none; }
 body { display: flex; flex-direction: column; overflow: hidden; }
-#tinte { position: fixed; inset: 0; background: var(--fondo); transition: background-color .08s; pointer-events: none; }
+#tinte { position: fixed; inset: 0; background: var(--fondo); transition: background-color .25s; pointer-events: none; }
 header { position: relative; display: flex; align-items: center; gap: 8px; padding: max(10px, env(safe-area-inset-top)) 12px 4px; }
 .seg { display: flex; background: rgba(0,0,0,.35); border-radius: 12px; padding: 3px; }
 .seg button { border: 0; background: transparent; color: var(--suave); font: inherit; font-size: 16px; padding: 9px 14px; border-radius: 9px; }
 .seg button.on { background: rgba(255,255,255,.18); color: var(--texto); font-weight: 600; }
-#estilos { position: relative; align-self: center; margin-top: 4px; }
-#estilos button { font-size: 15px; padding: 7px 14px; }
+#vistas { position: relative; align-self: center; margin-top: 4px; }
+#vistas button { font-size: 15px; padding: 7px 16px; }
 .hueco { flex: 1; }
 .icono { width: 44px; height: 44px; border: 0; border-radius: 12px; background: rgba(0,0,0,.35); color: var(--texto); display: grid; place-items: center; }
 main { position: relative; flex: 1; display: grid; place-items: center; min-height: 0; }
 svg.vista { width: 100%; height: 100%; max-height: 100%; }
-svg.vista[hidden], [hidden] { display: none !important; }
+[hidden] { display: none !important; }
 .nota { font-weight: 700; fill: var(--texto); }
-.oct { fill: var(--texto); font-weight: 600; opacity: .75; }
 .cents { fill: var(--texto); font-weight: 600; font-variant-numeric: tabular-nums; }
-.ayuda { fill: var(--suave); }
-footer { position: relative; display: flex; align-items: center; gap: 12px; padding: 8px 14px max(14px, env(safe-area-inset-bottom)); }
-#estado { flex: 1; color: var(--texto); opacity: .8; font-size: 14px; line-height: 1.3; }
-#btnEmpezar { border: 0; border-radius: 999px; padding: 14px 26px; font: inherit; font-size: 17px; font-weight: 600; background: var(--ok); color: #fff; }
-#btnEmpezar.parar { background: rgba(0,0,0,.45); }
+.ayuda { fill: var(--suave); font-weight: 500; }
+footer { position: relative; display: flex; flex-direction: column; align-items: center; gap: 8px; padding: 6px 14px max(16px, env(safe-area-inset-bottom)); }
+#estado { color: var(--texto); opacity: .8; font-size: 14px; line-height: 1.3; text-align: center; min-height: 18px; }
+#btnEmpezar { border: 0; border-radius: 999px; width: min(78vw, 300px); height: 62px; font: inherit; font-size: 20px; font-weight: 700; background: var(--ok); color: #fff; display: flex; align-items: center; justify-content: center; gap: 10px; box-shadow: 0 0 0 3px rgba(255,255,255,.15); }
+#btnEmpezar.parar { background: rgba(0,0,0,.5); }
 dialog { background: var(--panel); color: var(--texto); border: 1px solid var(--linea); border-radius: 16px; width: min(92vw, 420px); padding: 18px; }
 dialog::backdrop { background: rgba(0,0,0,.55); }
 dialog h2 { margin: 0 0 12px; font-size: 19px; font-weight: 600; }
@@ -52,26 +51,15 @@ dialog .cerrar { width: 100%; border: 0; border-radius: 12px; padding: 12px; fon
   <div class="hueco"></div>
   <button id="btnAjustes" class="icono" aria-label="Ajustes"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button>
 </header>
-<div id="estilos" class="seg" role="tablist" aria-label="Vista para tocar">
-  <button data-v="circulo">Círculo</button><button data-v="barra">Barra</button><button data-v="linea">Línea</button>
-</div>
+<div id="vistas" class="seg" role="tablist" aria-label="Vista"></div>
 
-<main>
-  <!-- Tocar · Círculo: compacto, con la nota dentro -->
-  <svg id="vCirculo" class="vista" viewBox="0 0 400 440" aria-label="Afinación en círculo">
-    <circle id="cVivo" cx="200" cy="200" r="70" fill="#ffffff" fill-opacity="0.22" stroke="#ffffff" stroke-width="6"/>
-    <circle cx="200" cy="200" r="70" fill="none" stroke="#ffffff" stroke-width="3" stroke-dasharray="8 6" opacity="0.9"/>
-    <text id="cNota" class="nota" x="200" y="216" text-anchor="middle" font-size="46">–</text>
-    <text id="cCents" class="cents" x="200" y="345" text-anchor="middle" font-size="32"></text>
-    <text id="cEco" class="cents" x="200" y="378" text-anchor="middle" font-size="18" opacity=".8"></text>
-  </svg>
-
-  <!-- Tocar · Barra vertical: la marca sube si vas alto y baja si vas bajo -->
-  <svg id="vBarra" class="vista" viewBox="0 0 400 440" hidden aria-label="Afinación en barra">
-    <rect x="232" y="50" width="36" height="300" rx="6" fill="#000000" fill-opacity="0.28"/>
-    <rect id="bZona" x="232" y="170" width="36" height="60" fill="#ffffff" fill-opacity="0.28"/>
+<main id="main">
+  <!-- Tocar · Barra: la marca sube si vas alto y baja si vas bajo; el color es el de la nota, no el del instante -->
+  <svg id="vBarra" class="vista" viewBox="0 0 400 440" aria-label="Afinación en barra">
+    <rect x="232" y="50" width="36" height="300" rx="6" fill="#000000" fill-opacity="0.3"/>
+    <rect id="bZona" x="232" y="170" width="36" height="60" fill="#ffffff" fill-opacity="0.3"/>
     <line x1="220" y1="200" x2="280" y2="200" stroke="#ffffff" stroke-width="3"/>
-    <rect id="bMarca" x="210" y="191" width="80" height="18" rx="5" fill="#ffffff"/>
+    <rect id="bMarca" x="222" y="191" width="56" height="18" rx="5" fill="#ffffff"/>
     <text x="250" y="40" text-anchor="middle" class="cents" font-size="15" opacity=".8">alto</text>
     <text x="250" y="375" text-anchor="middle" class="cents" font-size="15" opacity=".8">bajo</text>
     <text id="bNota" class="nota" x="192" y="210" text-anchor="end" font-size="56">–</text>
@@ -79,33 +67,45 @@ dialog .cerrar { width: 100%; border: 0; border-radius: 12px; padding: 12px; fon
     <text id="bEco" class="cents" x="192" y="280" text-anchor="end" font-size="17" opacity=".8"></text>
   </svg>
 
-  <!-- Tocar · Línea: los últimos segundos, como un osciloscopio -->
-  <svg id="vLinea" class="vista" viewBox="0 0 400 440" hidden aria-label="Afinación en línea">
-    <text id="lNota" class="nota" x="200" y="70" text-anchor="middle" font-size="46">–</text>
-    <rect x="16" y="110" width="368" height="260" rx="8" fill="#000000" fill-opacity="0.28"/>
-    <rect id="lZona" x="16" y="214" width="368" height="52" fill="#ffffff" fill-opacity="0.22"/>
-    <line x1="16" y1="240" x2="384" y2="240" stroke="#ffffff" stroke-width="2" opacity=".8"/>
-    <text x="24" y="132" class="cents" font-size="14" opacity=".75">alto</text>
-    <text x="24" y="362" class="cents" font-size="14" opacity=".75">bajo</text>
-    <g id="lTrazos" fill="none" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"></g>
-    <text id="lCents" class="cents" x="200" y="410" text-anchor="middle" font-size="28"></text>
+  <!-- Tocar · Tira de notas: cada nota terminada queda como un punto a su altura -->
+  <svg id="vNotas" class="vista" viewBox="0 0 400 440" hidden aria-label="Afinación de las últimas notas">
+    <text id="nNota" class="nota" x="200" y="62" text-anchor="middle" font-size="46">–</text>
+    <rect x="14" y="88" width="372" height="292" rx="10" fill="#000000" fill-opacity="0.45"/>
+    <rect id="nZona" x="14" y="204" width="372" height="52" fill="#ffffff" fill-opacity="0.16"/>
+    <line x1="14" y1="230" x2="386" y2="230" stroke="#ffffff" stroke-width="1.5" opacity=".6"/>
+    <text x="24" y="108" class="cents" font-size="13" opacity=".7">alto</text>
+    <text x="24" y="372" class="cents" font-size="13" opacity=".7">bajo</text>
+    <g id="nPuntos"></g>
+    <circle id="nActual" cx="356" cy="230" r="17" fill="none" stroke="#ffffff" stroke-width="5" opacity="0"/>
+    <text id="nCents" class="cents" x="200" y="425" text-anchor="middle" font-size="24"></text>
   </svg>
 
-  <!-- Afinar: dial de precisión -->
-  <svg id="vAfinar" class="vista" viewBox="0 0 400 480" hidden aria-label="Dial de afinación">
-    <g id="marcas"></g>
-    <path id="zonaOk" fill="#ffffff" fill-opacity="0.3"/>
-    <line id="aguja" x1="200" y1="250" x2="200" y2="80" stroke="#ffffff" stroke-width="4" stroke-linecap="round"/>
-    <circle cx="200" cy="250" r="9" fill="#ffffff"/>
-    <text id="dCents" class="cents" x="200" y="305" text-anchor="middle" font-size="28"></text>
-    <text id="dNota" class="nota" x="200" y="378" text-anchor="middle" font-size="72">–</text>
-    <text id="dHz" class="ayuda" x="200" y="425" text-anchor="middle" font-size="17"></text>
+  <!-- Afinar · Dial: arco de luces -->
+  <svg id="vDial" class="vista" viewBox="0 0 400 440" hidden aria-label="Dial de afinación">
+    <g id="arco1"></g>
+    <text x="62" y="300" class="ayuda" font-size="16" text-anchor="middle">bajo</text>
+    <text x="338" y="300" class="ayuda" font-size="16" text-anchor="middle">alto</text>
+    <text id="dNota" class="nota" x="200" y="252" text-anchor="middle" font-size="76">–</text>
+    <text id="dCents" class="cents" x="200" y="300" text-anchor="middle" font-size="30"></text>
+    <text id="dHz" class="ayuda" x="200" y="380" text-anchor="middle" font-size="17"></text>
+  </svg>
+
+  <!-- Afinar · Boquilla: el mismo dial y, debajo, qué hacer con la boquilla (para empezar) -->
+  <svg id="vBoquilla" class="vista" viewBox="0 0 400 440" hidden aria-label="Dial y boquilla">
+    <g id="arco2"></g>
+    <text id="qNota" class="nota" x="200" y="160" text-anchor="middle" font-size="46">–</text>
+    <text id="qCents" class="cents" x="200" y="192" text-anchor="middle" font-size="22"></text>
+    <g id="qInstr"></g>
+    <rect id="qProgFondo" x="120" y="335" width="160" height="6" rx="3" fill="#ffffff" fill-opacity=".15" opacity="0"/>
+    <rect id="qProg" x="120" y="335" width="0" height="6" rx="3" fill="#ffffff" opacity="0"/>
+    <text id="qOrden" class="nota" x="200" y="380" text-anchor="middle" font-size="26"></text>
+    <text id="qDetalle" class="ayuda" x="200" y="410" text-anchor="middle" font-size="15"></text>
   </svg>
 </main>
 
 <footer>
   <div id="estado">Pulsa Empezar y toca. La primera vez el móvil pedirá permiso de micrófono.</div>
-  <button id="btnEmpezar">Empezar</button>
+  <button id="btnEmpezar"><svg id="icoBtn" width="22" height="22" viewBox="0 0 24 24" fill="currentColor"><path d="M7 4.5v15l12-7.5z"/></svg><span id="txtBtn">Empezar</span></button>
 </footer>
 
 <dialog id="ajustes">
@@ -113,7 +113,7 @@ dialog .cerrar { width: 100%; border: 0; border-radius: 12px; padding: 12px; fon
   <label class="campo">Instrumento<select id="selInstr"></select></label>
   <label class="campo">Nombre de las notas
     <select id="selNombres"><option value="escrita">Nota escrita del instrumento</option><option value="concierto">Nota de concierto (la que suena)</option></select></label>
-  <label class="campo">Color
+  <label class="campo">Color al tocar
     <select id="selFondo"><option value="lleno">Toda la pantalla</option><option value="indicador">Solo el indicador</option></select></label>
   <label class="campo">La de referencia
     <span class="fila"><input id="inLa" type="number" min="415" max="466" step="1" inputmode="numeric"> Hz</span></label>
@@ -127,12 +127,17 @@ dialog .cerrar { width: 100%; border: 0; border-radius: 12px; padding: 12px; fon
 <script>
 'use strict';
 const $ = id => document.getElementById(id);
-// Colores vivos: verde dentro del margen, rojo alto, azul bajo, gris en el ataque
-const COLOR = { ok: '#00A84F', alto: '#E0261B', bajo: '#1C5FE6', neutro: '#39424a', fondo: '#14181c' };
+const SVGNS = 'http://www.w3.org/2000/svg';
+// Colores vivos: verde dentro del margen, rojo alto, azul bajo, gris mientras se decide
+const COLOR = { ok: '#00A84F', alto: '#E0261B', bajo: '#1C5FE6', gris: '#39424a', fondo: '#14181c' };
+const APAGADO = { ok: '#17402b', alto: '#3a2321', bajo: '#1c2a45' };
 
 /* ---------- Ajustes, guardados en el dispositivo ---------- */
-const AJ = Object.assign({ instr: 'saxo-alto', nombres: 'escrita', la: 440, margen: 10, modo: 'tocar', vista: 'circulo', fondo: 'lleno' },
+const AJ = Object.assign({ instr: 'saxo-alto', nombres: 'escrita', la: 440, margen: 10, modo: 'tocar', vTocar: 'barra', vAfinar: 'dial', fondo: 'lleno' },
   (() => { try { return JSON.parse(localStorage.getItem('afinador-ajustes')) || {}; } catch (e) { return {}; } })());
+if (!['barra', 'notas'].includes(AJ.vTocar)) AJ.vTocar = 'barra';
+if (!['dial', 'boquilla'].includes(AJ.vAfinar)) AJ.vAfinar = 'dial';
+delete AJ.vista;
 const guardaAjustes = () => { try { localStorage.setItem('afinador-ajustes', JSON.stringify(AJ)); } catch (e) {} };
 let instr = Motor.instrument(AJ.instr);
 
@@ -150,99 +155,221 @@ $('ajustes').addEventListener('close', () => {
   const antes = instr; instr = Motor.instrument(AJ.instr);
   if (seg) seg.aRef = AJ.la;
   if (mic && antes.win !== instr.win) { para(); empieza(); }
-  zonas(); pieInfo(); pinta(ultEstado);
+  zonas(); dibujaInstrumento(); dibujaTira(); pieInfo(); pinta(ultEstado, performance.now());
 });
 
 /* ---------- Modos y vistas ---------- */
-const VISTAS = { circulo: 'vCirculo', barra: 'vBarra', linea: 'vLinea' };
+const VISTAS = { tocar: [['barra', 'Barra', 'vBarra'], ['notas', 'Notas', 'vNotas']], afinar: [['dial', 'Dial', 'vDial'], ['boquilla', 'Boquilla', 'vBoquilla']] };
 function muestra() {
-  const tocar = AJ.modo === 'tocar';
+  const tocar = AJ.modo === 'tocar', actual = tocar ? AJ.vTocar : AJ.vAfinar;
   $('mTocar').classList.toggle('on', tocar); $('mAfinar').classList.toggle('on', !tocar);
-  $('estilos').toggleAttribute('hidden', !tocar);
-  for (const b of $('estilos').children) b.classList.toggle('on', b.dataset.v === AJ.vista);
-  for (const [v, id] of Object.entries(VISTAS)) $(id).toggleAttribute('hidden', !(tocar && AJ.vista === v));
-  $('vAfinar').toggleAttribute('hidden', tocar);
+  const cont = $('vistas'); cont.innerHTML = '';
+  for (const [id, txt] of VISTAS[AJ.modo]) {
+    const b = document.createElement('button'); b.textContent = txt; b.classList.toggle('on', id === actual);
+    b.onclick = () => { if (tocar) AJ.vTocar = id; else AJ.vAfinar = id; guardaAjustes(); muestra(); };
+    cont.appendChild(b);
+  }
+  for (const m of Object.keys(VISTAS)) for (const [id, , svg] of VISTAS[m]) $(svg).toggleAttribute('hidden', !(m === AJ.modo && id === actual));
+  pinta(ultEstado, performance.now());
 }
 $('mTocar').onclick = () => { AJ.modo = 'tocar'; guardaAjustes(); muestra(); };
 $('mAfinar').onclick = () => { AJ.modo = 'afinar'; guardaAjustes(); muestra(); };
-for (const b of $('estilos').children) b.onclick = () => { AJ.vista = b.dataset.v; guardaAjustes(); muestra(); };
 
 /* ---------- Nombres y colores ---------- */
-function nombre(midiSuena) {
+function nombre(midiSuena, oct) {
   const m = AJ.nombres === 'escrita' ? midiSuena - instr.tr : midiSuena;
-  return Motor.midiName(m) + '<tspan font-size="0.55em" dx="3" opacity=".8">' + (Math.floor(Math.round(m) / 12) - 1) + '</tspan>';
+  const n = Motor.midiName(m);
+  return oct === false ? n : n + '<tspan font-size="0.55em" dx="3" opacity=".8">' + (Math.floor(Math.round(m) / 12) - 1) + '</tspan>';
 }
-const clase = (c, ataque) => ataque ? 'neutro' : Math.abs(c) <= AJ.margen ? 'ok' : c > 0 ? 'alto' : 'bajo';
+const clase = c => Math.abs(c) <= AJ.margen ? 'ok' : c > 0 ? 'alto' : 'bajo';
 const fmtC = c => (Math.round(c) > 0 ? '+' : '') + Math.round(c) + ' ¢';
 const lleno = () => AJ.fondo === 'lleno';
-// Con la pantalla de color, el indicador va en blanco; si no, el indicador lleva el color
-const tinta = k => lleno() || k === 'neutro' ? '#ffffff' : COLOR[k];
+// Tras acabar la nota, el mismo color algo más oscuro
+function mezcla(hex) { const n = parseInt(hex.slice(1), 16), f = v => Math.round(v * 0.62 + 0x14 * 0.38); return `rgb(${f(n >> 16)},${f((n >> 8) & 255)},${f(n & 255)})`; }
 
-/* ---------- Dial y zonas de afinado ---------- */
-const CX = 200, CY = 250, R = 165;
-const punto = (c, r) => { const a = (c / 50) * (Math.PI * 0.42); return [CX + r * Math.sin(a), CY - r * Math.cos(a)]; };
-function zonas() {
-  let h = '';
-  for (let c = -50; c <= 50; c += 5) {
-    const largo = c % 10 === 0, [x1, y1] = punto(c, R), [x2, y2] = punto(c, R - (largo ? 22 : 12));
-    h += `<line x1="${x1.toFixed(1)}" y1="${y1.toFixed(1)}" x2="${x2.toFixed(1)}" y2="${y2.toFixed(1)}" stroke="#ffffff" stroke-opacity="${c === 0 ? 1 : .6}" stroke-width="${largo ? 3 : 2}"/>`;
-    if (largo) { const [tx, ty] = punto(c, R + 18); h += `<text x="${tx.toFixed(1)}" y="${(ty + 5).toFixed(1)}" text-anchor="middle" font-size="15" class="cents" opacity=".8">${c > 0 ? '+' + c : c}</text>`; }
-  }
-  $('marcas').innerHTML = h;
-  const m = AJ.margen, [ax, ay] = punto(-m, R - 26), [bx, by] = punto(m, R - 26), [cx2, cy2] = punto(m, R), [dx, dy] = punto(-m, R);
-  $('zonaOk').setAttribute('d', `M${ax} ${ay} A${R - 26} ${R - 26} 0 0 1 ${bx} ${by} L${cx2} ${cy2} A${R} ${R} 0 0 0 ${dx} ${dy}Z`);
-  $('bZona').setAttribute('y', 200 - m * 3); $('bZona').setAttribute('height', m * 6);
-  $('lZona').setAttribute('y', 240 - m * 2.6); $('lZona').setAttribute('height', m * 5.2);
+/* ---------- Veredicto estable de la nota que suena ----------
+   El color no sigue al instante: sigue a una media de los últimos instantes de la nota (unos 0,6 s).
+   Para pasar de verde a otro color hay que salirse 3 centésimas más allá del margen, y cada cambio
+   tiene que mantenerse 0,25 s antes de mostrarse. La marca se mueve con un suavizado de unos 0,2 s. */
+const V = { t0: null, v: 'gris', ema: null, pend: null, pendT: 0, okDesde: null, pos: 0 };
+function veredicto(e, ahora) {
+  if (e.t0 !== V.t0) { V.t0 = e.t0; V.v = 'gris'; V.ema = null; V.pend = null; V.okDesde = null; V.pos = e.cents; }
+  V.pos += 0.1 * (e.cents - V.pos);
+  if (e.ataque) return V.v;
+  V.ema = V.ema == null ? e.cents : V.ema + 0.035 * (e.cents - V.ema);
+  if (e.k < 10) return V.v;
+  const m = V.ema, M = AJ.margen;
+  const obj = V.v === 'ok' ? (Math.abs(m) > M + 3 ? (m > 0 ? 'alto' : 'bajo') : 'ok') : (Math.abs(m) <= M ? 'ok' : (m > 0 ? 'alto' : 'bajo'));
+  if (V.v === 'gris') V.v = obj;
+  else if (obj !== V.v) { if (V.pend !== obj) { V.pend = obj; V.pendT = ahora; } else if (ahora - V.pendT >= 250) { V.v = obj; V.pend = null; } }
+  else V.pend = null;
+  if (V.v === 'ok') { if (V.okDesde == null) V.okDesde = ahora; } else V.okDesde = null;
+  return V.v;
 }
 
-/* ---------- Línea: historia de los últimos segundos ---------- */
-const VENTANA = 4000, hist = [];
-function dibujaLinea(ahora) {
-  while (hist.length && hist[0].t < ahora - VENTANA) hist.shift();
-  const trazos = {}; let prev = null;
-  for (const p of hist) {
-    if (p.c == null) { prev = null; continue; }
-    const x = (384 - (ahora - p.t) / VENTANA * 368).toFixed(1), y = (240 - Math.max(-50, Math.min(50, p.c)) * 2.6).toFixed(1);
-    const col = tinta(p.k);
-    if (!trazos[col]) trazos[col] = '';
-    trazos[col] += (prev && prev.col === col ? 'L' : (prev ? 'M' + prev.x + ' ' + prev.y + 'L' : 'M')) + x + ' ' + y;
-    prev = { x, y, col };
+/* ---------- Arco de luces (dial) ---------- */
+const PASOS = []; for (let c = -50; c <= 50; c += 5) PASOS.push(c);
+const ARCOS = [];
+function construyeArco(g, cx, cy, r1, r2, ancho) {
+  const segs = [];
+  for (const c of PASOS) {
+    const a = (c / 50) * 1.2, l = document.createElementNS(SVGNS, 'line');
+    const rr1 = c === 0 ? r1 - 8 : r1;
+    l.setAttribute('x1', (cx + rr1 * Math.sin(a)).toFixed(1)); l.setAttribute('y1', (cy - rr1 * Math.cos(a)).toFixed(1));
+    l.setAttribute('x2', (cx + r2 * Math.sin(a)).toFixed(1)); l.setAttribute('y2', (cy - r2 * Math.cos(a)).toFixed(1));
+    l.setAttribute('stroke-width', c === 0 ? ancho + 3 : ancho); l.setAttribute('stroke-linecap', 'round');
+    g.appendChild(l); segs.push({ c, l });
   }
-  $('lTrazos').innerHTML = Object.entries(trazos).map(([c, d]) => `<path d="${d}" stroke="${c}"/>`).join('');
+  for (const [c, txt] of [[-50, '−50'], [0, '0'], [50, '+50']]) {
+    const a = (c / 50) * 1.2, t = document.createElementNS(SVGNS, 'text');
+    t.setAttribute('x', (cx + (r2 + 18) * Math.sin(a)).toFixed(1)); t.setAttribute('y', (cy - (r2 + 18) * Math.cos(a) + 5).toFixed(1));
+    t.setAttribute('text-anchor', 'middle'); t.setAttribute('font-size', '14'); t.setAttribute('class', 'ayuda'); t.textContent = txt;
+    g.appendChild(t);
+  }
+  ARCOS.push(segs);
+}
+construyeArco($('arco1'), 200, 250, 128, 172, 10);
+construyeArco($('arco2'), 200, 165, 92, 124, 8);
+// Enciende el segmento de la afinación medida y, más suaves, sus vecinos
+function luces(d) {
+  for (const segs of ARCOS) for (const { c, l } of segs) {
+    const k = clase(c);
+    let col = APAGADO[k], op = 1;
+    if (d != null) {
+      const dist = Math.abs(c - Math.max(-50, Math.min(50, d)));
+      if (dist <= 2.5) col = COLOR[k];
+      else if (dist <= 7.5) { col = COLOR[k]; op = 0.45; }
+    }
+    l.setAttribute('stroke', col); l.setAttribute('stroke-opacity', op);
+  }
+}
+
+/* ---------- Zonas de afinado según el margen ---------- */
+function zonas() {
+  const m = AJ.margen;
+  $('bZona').setAttribute('y', 200 - m * 3); $('bZona').setAttribute('height', m * 6);
+  $('nZona').setAttribute('y', 230 - m * 2.6); $('nZona').setAttribute('height', m * 5.2);
+}
+
+/* ---------- Dibujo del instrumento para la vista Boquilla ----------
+   Saxofón: tudel corto con su corcho y la boquilla, con su rebaje, la caña y la abrazadera.
+   Clarinete: cuerpo superior, barrilete y boquilla; lo que se mueve es el barrilete con la boquilla. */
+let tipoInstr = null;
+function dibujaInstrumento() {
+  const g = $('qInstr');
+  tipoInstr = instr.id.startsWith('saxo') ? 'saxo' : instr.id === 'clarinete' ? 'clarinete' : null;
+  const boquilla = x0 => `
+      <path d="M${x0} 262 L${x0 + 62} 262 L${x0 + 70} 263 Q${x0 + 100} 268 ${x0 + 128} 279 Q${x0 + 133} 282 ${x0 + 129} 285 L${x0 + 70} 293 L${x0} 297 Z" fill="#1c1e21" stroke="#4d555c" stroke-width="1.5"/>
+      <path d="M${x0 + 38} 297 L${x0 + 70} 293 L${x0 + 130} 285 L${x0 + 131} 289 L${x0 + 70} 298 L${x0 + 38} 303 Z" fill="#e2c27a"/>
+      <rect x="${x0 + 42}" y="258" width="22" height="48" rx="4" fill="#b9c0c6"/>
+      <rect x="${x0 + 49}" y="252" width="8" height="8" rx="2" fill="#8e979f"/>`;
+  if (tipoInstr === 'saxo') {
+    g.innerHTML = `
+      <path d="M40 286 Q60 272 100 270 L190 268 L190 290 L100 292 Q72 294 52 304 Z" fill="#C9A23A"/>
+      <rect x="120" y="262" width="10" height="8" rx="2" fill="#a8862c"/>
+      <rect x="172" y="265" width="64" height="28" rx="3" fill="#b08a5e"/>
+      <g id="qMovil">${boquilla(206)}</g>
+      <g id="qFlecha" opacity="0" fill="none" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"><path d="M232 232 L296 232"/><path d="M284 220 L298 232 L284 244"/></g>`;
+  } else if (tipoInstr === 'clarinete') {
+    g.innerHTML = `
+      <rect x="20" y="266" width="130" height="26" fill="#1c1e21" stroke="#4d555c" stroke-width="1.5"/>
+      <rect x="140" y="264" width="10" height="30" fill="#c3c9ce"/>
+      <rect x="150" y="268" width="40" height="22" rx="2" fill="#b08a5e"/>
+      <g id="qMovil">
+        <path d="M150 262 Q185 258 220 262 L220 296 Q185 300 150 296 Z" fill="#1c1e21" stroke="#4d555c" stroke-width="1.5"/>
+        <rect x="150" y="261" width="6" height="36" fill="#c3c9ce"/><rect x="214" y="261" width="6" height="36" fill="#c3c9ce"/>
+        ${boquilla(220)}
+      </g>
+      <g id="qFlecha" opacity="0" fill="none" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"><path d="M232 232 L296 232"/><path d="M284 220 L298 232 L284 244"/></g>`;
+  } else {
+    g.innerHTML = '';
+  }
 }
 
 /* ---------- Pintar ---------- */
-let ultHz = 0, ultEstado = { modo: 'nada' };
-function pinta(e) {
+let ultHz = 0, ultEstado = { modo: 'nada' }, verEco = 'gris', tira = [], orden = null;
+function pinta(e, ahora) {
   ultEstado = e;
-  const tinte = $('tinte');
+  const tocar = AJ.modo === 'tocar';
   if (e.modo === 'nada') {
-    tinte.style.backgroundColor = COLOR.fondo;
-    $('cVivo').setAttribute('r', 70); $('cVivo').setAttribute('stroke', '#ffffff'); $('cVivo').setAttribute('fill', '#ffffff');
-    $('bMarca').setAttribute('y', 191); $('bMarca').setAttribute('fill', '#ffffff'); $('bMarca').setAttribute('opacity', '.35');
-    for (const id of ['cNota', 'bNota', 'lNota', 'dNota']) $(id).textContent = '–';
-    for (const id of ['cCents', 'bCents', 'lCents', 'dCents', 'cEco', 'bEco', 'dHz']) $(id).textContent = '';
-    $('aguja').setAttribute('transform', 'rotate(0 200 250)'); $('aguja').setAttribute('opacity', '0.35');
+    $('tinte').style.backgroundColor = COLOR.fondo;
+    $('bMarca').setAttribute('y', 191); $('bMarca').setAttribute('fill', '#ffffff'); $('bMarca').setAttribute('opacity', '.35'); $('bMarca').setAttribute('width', 56); $('bMarca').setAttribute('x', 222);
+    for (const id of ['bNota', 'nNota', 'dNota', 'qNota']) $(id).textContent = '–';
+    for (const id of ['bCents', 'bEco', 'nCents', 'dCents', 'dHz', 'qCents']) $(id).textContent = '';
+    $('nActual').setAttribute('opacity', 0);
+    luces(null); boquilla(null, ahora);
     return;
   }
-  const c = Math.max(-50, Math.min(50, e.cents)), k = clase(c, e.ataque), col = tinta(k), nm = nombre(e.midi);
-  const txt = e.ataque ? '' : fmtC(c), eco = e.modo === 'eco' ? 'media de la nota' : '';
-  tinte.style.backgroundColor = lleno() ? (e.modo === 'eco' && k !== 'neutro' ? mezcla(COLOR[k]) : COLOR[k]) : COLOR.fondo;
-  // Círculo
-  $('cVivo').setAttribute('r', (70 + c * 0.9).toFixed(1)); $('cVivo').setAttribute('stroke', col); $('cVivo').setAttribute('fill', col);
-  $('cNota').innerHTML = nm; $('cCents').textContent = txt; $('cEco').textContent = eco;
-  // Barra
-  $('bMarca').setAttribute('y', (200 - c * 3 - 9).toFixed(1)); $('bMarca').setAttribute('fill', col); $('bMarca').setAttribute('opacity', '1');
-  $('bNota').innerHTML = nm; $('bCents').textContent = txt; $('bEco').textContent = eco;
-  // Línea
-  $('lNota').innerHTML = nm; $('lCents').textContent = e.modo === 'eco' ? 'media ' + txt : txt;
-  // Dial
-  $('dNota').innerHTML = nm; $('dCents').textContent = fmtC(c);
-  $('aguja').setAttribute('transform', `rotate(${(c / 50 * 0.42 * 180).toFixed(1)} 200 250)`); $('aguja').setAttribute('opacity', '1');
+  const vivo = e.modo === 'vivo';
+  const v = vivo ? veredicto(e, ahora) : verEco;
+  const pos = Math.max(-50, Math.min(50, vivo ? V.pos : e.cents));
+  const media = vivo ? V.ema : e.cents;
+  const txt = v === 'gris' || media == null ? '' : fmtC(media);
+  const nm = nombre(e.midi);
+
+  // Fondo: color de la nota (no del instante); más oscuro mientras se ve la media de la nota acabada
+  if (tocar && lleno()) $('tinte').style.backgroundColor = v === 'gris' ? COLOR.gris : vivo ? COLOR[v] : mezcla(COLOR[v]);
+  else $('tinte').style.backgroundColor = COLOR.fondo;
+  const tinta = lleno() || v === 'gris' ? '#ffffff' : COLOR[v];
+
+  // Barra: la marca crece cuanto más tiempo sigues afinado
+  const premio = vivo && V.okDesde != null ? Math.min(1, (ahora - V.okDesde) / 2000) : 0, ancho = 56 + premio * 44;
+  $('bMarca').setAttribute('y', (200 - pos * 3 - 9).toFixed(1)); $('bMarca').setAttribute('fill', tinta); $('bMarca').setAttribute('opacity', '1');
+  $('bMarca').setAttribute('width', ancho.toFixed(0)); $('bMarca').setAttribute('x', (250 - ancho / 2).toFixed(0));
+  $('bNota').innerHTML = nm; $('bCents').textContent = txt; $('bEco').textContent = vivo ? '' : 'media de la nota';
+
+  // Notas: la que suena, como círculo hueco a la derecha
+  $('nNota').innerHTML = nm; $('nCents').textContent = vivo ? txt : (txt ? 'media ' + txt : '');
+  if (vivo) {
+    $('nActual').setAttribute('cy', (230 - pos * 2.6).toFixed(1)); $('nActual').setAttribute('opacity', 1);
+    $('nActual').setAttribute('stroke', v === 'gris' ? '#ffffff' : COLOR[v]);
+  } else $('nActual').setAttribute('opacity', 0);
+
+  // Dial y Boquilla
+  const d = vivo ? V.pos : e.cents;
+  luces(d);
+  for (const id of ['dNota', 'qNota']) $(id).innerHTML = nm;
+  $('dCents').textContent = fmtC(d); $('dCents').style.fill = COLOR[clase(d)];
+  $('qCents').textContent = fmtC(d); $('qCents').style.fill = COLOR[clase(d)];
   $('dHz').textContent = ultHz ? ultHz.toFixed(1) + ' Hz' : '';
+  boquilla(e, ahora);
 }
-// Tras acabar la nota, el mismo color algo más oscuro
-function mezcla(hex) { const n = parseInt(hex.slice(1), 16), f = v => Math.round(v * 0.62 + 0x14 * 0.38); return `rgb(${f(n >> 16)},${f((n >> 8) & 255)},${f(n & 255)})`; }
+
+// Qué hacer con la boquilla: se decide con la media de una nota mantenida 1,5 s y se queda a la vista
+const MANTENER = 1500;
+function boquilla(e, ahora) {
+  const mov = $('qMovil');
+  const pieza = tipoInstr === 'clarinete' ? 'el barrilete' : 'la boquilla';
+  const vivo = e && e.modo === 'vivo';
+  if (vivo && e.dur >= MANTENER && e.media != null) orden = { c: e.media, t0: e.t0 };
+  const prog = vivo && (!orden || orden.t0 !== e.t0) ? Math.min(1, e.dur / MANTENER) : 0;
+  $('qProgFondo').setAttribute('opacity', prog > 0 && prog < 1 ? 1 : 0);
+  $('qProg').setAttribute('opacity', prog > 0 && prog < 1 ? 1 : 0); $('qProg').setAttribute('width', (160 * prog).toFixed(0));
+  if (!tipoInstr) {
+    $('qOrden').textContent = ''; $('qDetalle').textContent = 'La ayuda de la boquilla es para saxofón y clarinete.';
+    return;
+  }
+  if (!orden) {
+    if (mov) mov.setAttribute('transform', 'translate(0 0)');
+    if ($('qFlecha')) $('qFlecha').setAttribute('opacity', 0);
+    $('qOrden').textContent = vivo ? 'Mantén la nota…' : 'Toca una nota larga';
+    $('qOrden').style.fill = '#ffffff';
+    $('qDetalle').textContent = 'mira el dial y, debajo, qué hacer';
+    return;
+  }
+  const k = clase(orden.c), amp = 16 + Math.min(Math.abs(orden.c), 40) * 0.6;
+  // Animación en ciclos de 1,8 s: la pieza sale (o entra), se queda un momento y vuelve a empezar
+  const f = (ahora % 1800) / 1800, ida = Math.min(1, f / 0.5), suave = ida * ida * (3 - 2 * ida);
+  let dx = 0;
+  if (k === 'alto') dx = amp * suave;
+  else if (k === 'bajo') dx = amp * (1 - suave);
+  if (mov) mov.setAttribute('transform', `translate(${dx.toFixed(1)} 0)`);
+  const fl = $('qFlecha');
+  if (fl) { fl.setAttribute('opacity', k === 'ok' ? 0 : 1); fl.setAttribute('stroke', COLOR[k]); fl.setAttribute('transform', k === 'bajo' ? 'translate(530 0) scale(-1 1)' : ''); }
+  $('qOrden').textContent = k === 'ok' ? 'Así está bien' : k === 'alto' ? `Saca ${pieza}` : `Mete ${pieza}`;
+  $('qOrden').style.fill = COLOR[k];
+  $('qDetalle').textContent = k === 'ok' ? `media ${fmtC(orden.c)}: no la muevas` : `vas ${k} · media ${fmtC(orden.c)}`;
+}
 
 /* ---------- Micrófono y análisis ---------- */
 let ctx = null, mic = null, seg = null, timer = 0, wake = null, sesion = null;
@@ -256,19 +383,32 @@ async function empieza() {
   const src = ctx.createMediaStreamSource(stream), an = ctx.createAnalyser(); an.fftSize = instr.win; src.connect(an);
   mic = { stream, src, an, buf: new Float32Array(an.fftSize) };
   sesion = { inicio: Date.now(), instr: instr.id, la: AJ.la, notas: [] };
-  seg = new Afinador.Seguidor({ aRef: AJ.la, onNota: n => { sesion.notas.push([n.midi, +n.cents.toFixed(1), +n.desv.toFixed(1), Math.round(n.dur), +n.nivel.toFixed(4), Math.round(n.t)]); if (sesion.notas.length % 20 === 0) guardaSesion(); } });
-  const t0 = performance.now(); hist.length = 0;
+  tira = []; orden = null; dibujaTira();
+  seg = new Afinador.Seguidor({ aRef: AJ.la, onNota: n => {
+    sesion.notas.push([n.midi, +n.cents.toFixed(1), +n.desv.toFixed(1), Math.round(n.dur), +n.nivel.toFixed(4), Math.round(n.t)]);
+    if (sesion.notas.length % 20 === 0) guardaSesion();
+    verEco = clase(n.cents);
+    tira.push({ midi: n.midi, c: n.cents, v: verEco }); if (tira.length > 6) tira.shift();
+    dibujaTira();
+  } });
   timer = setInterval(() => {
     mic.an.getFloatTimeDomainData(mic.buf);
     const p = Motor.detectPitch(mic.buf, ctx.sampleRate, instr.fmin, instr.fmax);
     if (p.f > 0) ultHz = p.f;
-    const ahora = performance.now() - t0, e = seg.paso(p.f, p.rms, ahora);
-    hist.push(e.modo === 'vivo' ? { t: ahora, c: e.cents, k: clase(e.cents, e.ataque) } : { t: ahora, c: null });
-    pinta(e);
-    if (AJ.modo === 'tocar' && AJ.vista === 'linea') dibujaLinea(ahora);
+    const ahora = performance.now();
+    pinta(seg.paso(p.f, p.rms, ahora), ahora);
   }, 20);
-  $('btnEmpezar').textContent = 'Parar'; $('btnEmpezar').classList.add('parar');
+  $('txtBtn').textContent = 'Parar'; $('icoBtn').innerHTML = '<rect x="6" y="6" width="12" height="12" rx="2"/>'; $('btnEmpezar').classList.add('parar');
   pieInfo(); pideWake();
+}
+function dibujaTira() {
+  let h = '';
+  tira.forEach((p, i) => {
+    const x = 40 + i * 52, y = (230 - Math.max(-50, Math.min(50, p.c)) * 2.6).toFixed(1);
+    h += `<circle cx="${x}" cy="${y}" r="15" fill="${COLOR[p.v]}" stroke="#ffffff" stroke-width="2"/>`;
+    h += `<text x="${x}" y="398" text-anchor="middle" font-size="14" class="cents" opacity=".85">${nombre(p.midi, false)}</text>`;
+  });
+  $('nPuntos').innerHTML = h;
 }
 function para() {
   clearInterval(timer); timer = 0;
@@ -276,12 +416,13 @@ function para() {
   guardaSesion();
   if (mic) { try { mic.src.disconnect(); } catch (e) {} mic.stream.getTracks().forEach(t => t.stop()); mic = null; }
   try { if (wake) { wake.release(); wake = null; } } catch (e) {}
-  pinta({ modo: 'nada' }); hist.length = 0; $('lTrazos').innerHTML = '';
-  $('btnEmpezar').textContent = 'Empezar'; $('btnEmpezar').classList.remove('parar');
+  orden = null; pinta({ modo: 'nada' }, performance.now());
+  $('txtBtn').textContent = 'Empezar'; $('icoBtn').innerHTML = '<path d="M7 4.5v15l12-7.5z"/>'; $('btnEmpezar').classList.remove('parar');
   const n = sesion ? sesion.notas.length : 0;
   estado(n ? `Sesión guardada: ${n} notas.` : 'Pulsa Empezar y toca.');
 }
 $('btnEmpezar').onclick = () => mic ? para() : empieza();
+$('main').onclick = () => { if (!mic) empieza(); };
 
 /* Sesiones: cada nota terminada se guarda (nota, media, dispersión, duración, nivel, instante) para el análisis */
 function guardaSesion() {
@@ -300,7 +441,7 @@ document.addEventListener('visibilitychange', () => { if (document.visibilitySta
 function estado(t) { $('estado').textContent = t; }
 function pieInfo() { if (mic) estado(`${instr.name} · La ${AJ.la} Hz · ${AJ.nombres === 'escrita' ? 'nota escrita' : 'nota de concierto'}`); }
 
-zonas(); muestra(); pinta({ modo: 'nada' });
+zonas(); dibujaInstrumento(); muestra(); pinta({ modo: 'nada' }, performance.now());
 if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
 </script>
 </body>
